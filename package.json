@@ -1,0 +1,24 @@
+{
+  "name": "topup-shop",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "check:rules": "node scripts/check-rules.mjs",
+    "build": "npm run build -w web",
+    "dev:web": "npm run dev -w web",
+    "dev:worker": "npm run dev -w worker",
+    "db:migrate": "npm exec -w @shop/db -- prisma migrate dev",
+    "db:seed": "npm exec -w @shop/db -- prisma db seed",
+    "db:generate": "npm exec -w @shop/db -- prisma generate"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "@shop/ai",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.114",
+    "@ai-sdk/google": "^4.0.132",
+    "@ai-sdk/openai": "^4.0.129",
+    "@ai-sdk/openai-compatible": "^3.0.99",
+    "@shop/core": "*",
+    "@shop/db": "*",
+    "ai": "^7.1.0",
+    "zod": "^4.6.7"
+  }
+}

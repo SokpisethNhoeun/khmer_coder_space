@@ -13,7 +13,6 @@ import { ComboboxField } from '@/components/forms/fields/combobox-field';
 import { DatePickerField, DateRangeField } from '@/components/forms/fields/date-picker-field';
 import { OtpField } from '@/components/forms/fields/otp-field';
 import { ColorField } from '@/components/forms/fields/color-field';
-import { FileUploadField } from '@/components/forms/fields/file-upload-field';
 import { CheckboxGroupField } from '@/components/forms/fields/checkbox-group-field';
 import { TagsField } from '@/components/forms/fields/tags-field';
 import { ToggleGroupField } from '@/components/forms/fields/toggle-group-field';
@@ -50,7 +49,6 @@ export const { useAppForm, withForm } = createFormHook({
     DateRangeField,
     OtpField,
     ColorField,
-    FileUploadField,
     CheckboxGroupField,
     TagsField,
     ToggleGroupField
