@@ -5,3 +5,4 @@ packages/db/src/generated
 *.tsbuildinfo
 next-env.d.ts
 slides/
+BUILD_PROMPT.md
