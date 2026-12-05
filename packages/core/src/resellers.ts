@@ -6,7 +6,7 @@ import { AppError } from "./errors";
 import { addMinutes, applyMarkup, iso, isUniqueViolation, money, priceRange, toMoney, toPaymentView, toStoreOwnerView } from "./internal";
 import type { DbClient } from "./internal-types";
 import { RESERVED_SLUGS, SLUG_REGEX } from "./tenant";
-import { BrandingInput as BrandingInputSchema, Email, Id, MoneyString, Name, Phone, ResellerUpgradeInput as ResellerUpgradeInputSchema, SlugInput, STORE_STATUSES } from "./types";
+import { BrandingInput as BrandingInputSchema, Email, Id, MoneyString, PersonName, Phone, ResellerUpgradeInput as ResellerUpgradeInputSchema, STORE_STATUSES, StoreName, StoreSlugInput } from "./types";
 import type { StoreOwnerView } from "./types";
 import type { BrandingInput, DepositStatusView, PaymentView, ResellerPriceRow, ResellerRegisterInput, ResellerRow, ResellerUpgradeInput, StoreStatusName } from "./types";
 
@@ -19,11 +19,11 @@ const SLUG_TAKEN_MESSAGE = "This subdomain is already taken";
 
 /** Defensive backend re-validation of the server-side registerReseller input. */
 const RegisterSchema = z.object({
-  name: Name,
+  name: PersonName,
   email: Email,
   phone: Phone,
-  storeName: Name,
-  slug: SlugInput,
+  storeName: StoreName,
+  slug: StoreSlugInput,
   passwordHash: z.string().min(1).max(255).optional(),
   googleSub: z.string().trim().min(1).max(255).optional(),
 });
@@ -42,6 +42,14 @@ const ListFilterSchema = z
 
 function validationError(error: z.ZodError, fallback: string): AppError {
   return new AppError("VALIDATION", error.issues[0]?.message ?? fallback);
+}
+
+/** VALIDATION error as "<field>: <message>" (same shape as the API's ZodError mapping) so forms can show it on the field. */
+function fieldValidationError(error: z.ZodError, fallback: string): AppError {
+  const first = error.issues[0];
+  if (!first) return new AppError("VALIDATION", fallback);
+  const where = first.path.length ? `${first.path.join(".")}: ` : "";
+  return new AppError("VALIDATION", `${where}${first.message}`);
 }
 
 function normalizeEmail(email: string): string {
@@ -147,7 +155,7 @@ export async function checkSlug(slug: string): Promise<{ available: boolean; rea
 /** ONE tx: User(RESELLER, emailVerifiedAt, googleSub?) + Store(PENDING_PAYMENT) + Wallet(0,0) + Payment(RESELLER_DEPOSIT, +30 min). EMAIL_TAKEN / SLUG_TAKEN. Needs passwordHash or googleSub. */
 export async function registerReseller(input: ResellerRegisterInput & { googleSub?: string }): Promise<{ userId: string; storeId: string; payment: PaymentView }> {
   const parsed = RegisterSchema.safeParse(input);
-  if (!parsed.success) throw validationError(parsed.error, "Invalid registration details");
+  if (!parsed.success) throw fieldValidationError(parsed.error, "Invalid registration details");
   const data = parsed.data;
   const email = normalizeEmail(data.email);
   if (!data.passwordHash && !data.googleSub) {
@@ -157,7 +165,7 @@ export async function registerReseller(input: ResellerRegisterInput & { googleSu
   // Pre-checks (friendly errors); the unique constraints remain the final guard below.
   const slugCheck = await checkSlug(data.slug);
   if (!slugCheck.available) {
-    if (slugFormatProblem(data.slug)) throw new AppError("VALIDATION", slugCheck.reason ?? "Invalid subdomain");
+    if (slugFormatProblem(data.slug)) throw new AppError("VALIDATION", `slug: ${slugCheck.reason ?? "Invalid subdomain"}`);
     throw new AppError("SLUG_TAKEN", SLUG_TAKEN_MESSAGE, 409);
   }
   const emailOwner = await prisma.user.findFirst({
@@ -206,10 +214,10 @@ export async function registerReseller(input: ResellerRegisterInput & { googleSu
   return { userId: result.userId, storeId: result.storeId, payment: await toPaymentView(result.payment) };
 }
 
-/** §4.13: main-store customer → reseller (name/email/googleSub from the customer row; password required unless googleSub). */
+/** §4.13: main-store customer → reseller (name from the form; email/googleSub from the customer row; password required unless googleSub). */
 export async function upgradeCustomerToReseller(customerId: string, input: ResellerUpgradeInput): Promise<{ userId: string; storeId: string; payment: PaymentView }> {
   const parsed = ResellerUpgradeInputSchema.safeParse(input);
-  if (!parsed.success) throw validationError(parsed.error, "Invalid details");
+  if (!parsed.success) throw fieldValidationError(parsed.error, "Invalid details");
   const data = parsed.data;
 
   const customer = await prisma.customer.findUnique({
@@ -223,13 +231,13 @@ export async function upgradeCustomerToReseller(customerId: string, input: Resel
   if (!customer.emailVerifiedAt && !customer.googleSub) {
     throw new AppError("EMAIL_NOT_VERIFIED", "Verify your email first");
   }
-  if (!customer.googleSub && !data.password) throw new AppError("VALIDATION", "Password required");
+  if (!customer.googleSub && !data.password) throw new AppError("VALIDATION", "password: Password is required");
 
-  const name = customer.name?.trim() || customer.email.split("@")[0] || "Reseller";
+  // The name entered on the form is used for the new reseller User only; the customer row stays unchanged.
   const passwordHash = data.password ? await hashPassword(data.password) : undefined;
 
   return registerReseller({
-    name,
+    name: data.name,
     email: customer.email,
     phone: data.phone,
     storeName: data.storeName,

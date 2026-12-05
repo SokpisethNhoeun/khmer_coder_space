@@ -27,7 +27,8 @@ export default async function ResellerUpgradePage() {
   const customer = await getCustomer(store.id, session.customerId);
   if (!customer || !customer.email) redirect(LOGIN);
 
-  const name = customer.name?.trim() || customer.email.split("@")[0] || "Reseller";
+  // Prefill with the current name only; an empty name stays empty so the customer types one (validated client + server).
+  const name = customer.name?.trim() ?? "";
 
   return (
     <ResellerCard

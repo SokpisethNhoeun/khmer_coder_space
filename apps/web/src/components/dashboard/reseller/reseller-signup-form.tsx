@@ -10,6 +10,8 @@ import { ResellerSignupInput } from "@shop/core/client";
 import { FieldDescription, FieldGroup, FieldSeparator } from "@/components/ui/field";
 import { LoadingButton } from "@/components/ui/loading-button";
 import { apiPost } from "@/lib/client/fetcher";
+import { InlineError } from "./inline-error";
+import { applyServerError } from "./server-errors";
 import { StoreDetailsFields } from "./store-details-fields";
 import { TextField } from "./text-field";
 import { useSlugCheck } from "./use-slug-check";
@@ -17,11 +19,14 @@ import { useSlugCheck } from "./use-slug-check";
 type In = z.input<typeof ResellerSignupInput>;
 type Out = z.output<typeof ResellerSignupInput>;
 
+const FIELDS = ["name", "email", "password", "phone", "storeName", "slug"] as const;
+
 /** Email path (§4.4): POST /api/reseller/register → OTP → /reseller/register/verify?otp=… */
 export function ResellerSignupForm({ origin, googleSlot }: { origin: string; googleSlot?: ReactNode }) {
   const router = useRouter();
   const form = useForm<In, unknown, Out>({
     resolver: zodResolver(ResellerSignupInput),
+    mode: "onTouched",
     defaultValues: { name: "", email: "", password: "", phone: "", storeName: "", slug: "" },
   });
   const { errors, isSubmitting } = form.formState;
@@ -34,10 +39,10 @@ export function ResellerSignupForm({ origin, googleSlot }: { origin: string; goo
       return;
     }
     try {
-      const { otpId } = await apiPost<{ otpId: string; resendAfter: number }>("/api/reseller/register", v);
+      const { otpId } = await apiPost<{ otpId: string; resendAfter: number }>("/api/reseller/register", v, { silent: true });
       router.push(`/reseller/register/verify?otp=${encodeURIComponent(otpId)}`);
-    } catch {
-      // fetcher already showed the error toast
+    } catch (e) {
+      applyServerError(e, form.setError, FIELDS);
     }
   }
 
@@ -77,6 +82,7 @@ export function ResellerSignupForm({ origin, googleSlot }: { origin: string; goo
           slugValue={slugValue}
           slugCheck={slugCheck}
         />
+        <InlineError message={errors.root?.message ?? null} />
         <LoadingButton type="submit" loading={isSubmitting} loadingLabel="Sending code">
           <UserPlus className="size-4" />
           Create reseller account

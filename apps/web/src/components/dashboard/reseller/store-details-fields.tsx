@@ -38,6 +38,8 @@ export function StoreDetailsFields({
         id="storeName"
         label="Store name"
         placeholder="My Game Shop"
+        autoComplete="off"
+        description="2-40 characters: letters, numbers, spaces and simple punctuation."
         registration={storeName.registration}
         error={storeName.error}
       />

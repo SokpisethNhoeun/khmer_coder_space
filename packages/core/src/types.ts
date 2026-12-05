@@ -3,6 +3,7 @@
  * Money is always a string in DTOs ("1.65").
  */
 import { z } from "zod";
+import { RESERVED_SLUGS, SLUG_REGEX } from "./tenant";
 
 // ───────────────────────── Enum mirrors (string unions, match Prisma §3) ─────────────────────────
 export const ROLES = ["ADMIN", "RESELLER"] as const;
@@ -283,6 +284,52 @@ export const Password = z.string().min(8, "Password must be at least 8 character
 export const Name = z.string().trim().min(1, "Required").max(80);
 export const Phone = z.string().trim().regex(/^\+?[0-9 ]{6,20}$/, "Enter a valid phone number");
 export const SlugInput = z.string().trim().toLowerCase().min(3).max(20);
+
+/** C0/C1 control chars, zero-width / bidi / invisible format chars, BOM. */
+const INVISIBLE_CHARS = /[\u0000-\u001F\u007F-\u009F\u00AD\u200B-\u200F\u2028-\u202E\u2060-\u206F\uFEFF]/u;
+/** Letters (any script, incl. Khmer combining marks), digits, spaces and simple punctuation. */
+const STORE_NAME_CHARS = /^[\p{L}\p{M}\p{N} &'.,!?()#+:\/_-]+$/u;
+const HAS_LETTER_OR_DIGIT = /[\p{L}\p{N}]/u;
+
+/** Person name (reseller owner): trimmed, 1-80, no control/invisible chars, no < >. */
+export const PersonName = z
+  .string()
+  .trim()
+  .min(1, "Name is required")
+  .max(80, "Name must be at most 80 characters")
+  .superRefine((v, ctx) => {
+    if (INVISIBLE_CHARS.test(v)) ctx.addIssue({ code: "custom", message: "Name contains invisible or control characters" });
+    else if (/[<>]/.test(v)) ctx.addIssue({ code: "custom", message: "Name cannot contain < or >" });
+    else if (!/\p{L}/u.test(v)) ctx.addIssue({ code: "custom", message: "Name must contain letters" });
+  });
+
+/** Store display name — shared by reseller register (email + Google) and upgrade. Trimmed, 2-40, plain characters only. */
+export const StoreName = z
+  .string()
+  .trim()
+  .min(1, "Store name is required")
+  .min(2, "Store name must be at least 2 characters")
+  .max(40, "Store name must be at most 40 characters")
+  .superRefine((v, ctx) => {
+    let message: string | null = null;
+    if (INVISIBLE_CHARS.test(v)) message = "Store name contains invisible or control characters";
+    else if (/[<>]/.test(v)) message = "Store name cannot contain < or >";
+    else if (!STORE_NAME_CHARS.test(v)) message = "Use letters, numbers, spaces and simple punctuation (& ' . , ! ? ( ) # + : / _ -)";
+    else if (!HAS_LETTER_OR_DIGIT.test(v)) message = "Store name must contain letters or numbers";
+    else if (/ {2,}/.test(v)) message = "Store name cannot contain double spaces";
+    if (message) ctx.addIssue({ code: "custom", message });
+  });
+
+/** Store subdomain: 3-20 chars, a-z 0-9 and inner hyphens, not reserved. */
+export const StoreSlugInput = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(1, "Subdomain is required")
+  .min(3, "Subdomain must be at least 3 characters")
+  .max(20, "Subdomain must be at most 20 characters")
+  .regex(SLUG_REGEX, "Use a-z, 0-9 and hyphens (not at the start or end)")
+  .refine((v) => !RESERVED_SLUGS.includes(v), "This subdomain is reserved");
 export const HexColor = z.string().trim().regex(/^#[0-9a-fA-F]{6}$/, "Use a hex color like #2563eb");
 export const OptionalUrl = z
   .union([z.literal(""), z.string().trim().url().max(500).refine((u) => /^https?:\/\//i.test(u), "Must be http(s)")])
@@ -308,12 +355,12 @@ export type CustomerSignupInput = z.infer<typeof CustomerSignupInput>;
 
 /** Reseller email signup (web) → startEmailSignup(RESELLER_SIGNUP, extra = {phone, storeName, slug}). */
 export const ResellerSignupInput = z.object({
-  name: Name, email: Email, password: Password, phone: Phone, storeName: Name, slug: SlugInput,
+  name: PersonName, email: Email, password: Password, phone: Phone, storeName: StoreName, slug: StoreSlugInput,
 });
 export type ResellerSignupInput = z.infer<typeof ResellerSignupInput>;
 
 /** Google path: name/email come from the verified Google profile cookie, never the body. */
-export const ResellerGoogleCompleteInput = z.object({ phone: Phone, storeName: Name, slug: SlugInput });
+export const ResellerGoogleCompleteInput = z.object({ phone: Phone, storeName: StoreName, slug: StoreSlugInput });
 export type ResellerGoogleCompleteInput = z.infer<typeof ResellerGoogleCompleteInput>;
 
 /** Server-side input to registerReseller (already-verified email). */
@@ -458,11 +505,12 @@ export const ContactInput = z.object({
 });
 export type ContactInput = z.infer<typeof ContactInput>;
 
-/** Customer (main store) → reseller self-serve upgrade (§4.13). Name/email come from the customer record, never the body. */
+/** Customer (main store) → reseller self-serve upgrade (§4.13). Name is editable (used for the new reseller User only); email comes from the customer record, never the body. */
 export const ResellerUpgradeInput = z.object({
+  name: PersonName,
   phone: Phone,
-  storeName: Name,
-  slug: SlugInput,
+  storeName: StoreName,
+  slug: StoreSlugInput,
   /** Required unless the customer account is linked to Google. */
   password: Password.optional(),
 });

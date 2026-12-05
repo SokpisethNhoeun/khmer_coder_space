@@ -3,7 +3,11 @@ import { clientIp, handle, json, parseJson, rateLimit } from "@/lib/api";
 import { requireCustomer, requireMainHost, setStaffSession } from "@/lib/session";
 import { getCurrentStore } from "@/lib/store";
 
-/** POST /api/reseller/upgrade (§4.13) — main-store customer (cid_main) → reseller. Name/email from the customer row. */
+/**
+ * POST /api/reseller/upgrade (§4.13) — main-store customer (cid_main) → reseller.
+ * Body is zod-validated (name, phone, storeName, slug, password?). Email/customer come from the session, never the body.
+ * VALIDATION messages are "<field>: <message>" so the form can show them on the field.
+ */
 export const POST = handle(async (req) => {
   rateLimit(`reseller-upgrade:${clientIp(req)}`, 5, 60_000);
   await requireMainHost();
