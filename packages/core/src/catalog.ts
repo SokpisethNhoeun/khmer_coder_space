@@ -51,7 +51,9 @@ async function loadPriceContext(storeId: string): Promise<PriceContext> {
 function priceFor(ctx: PriceContext, productId: string, basePrice: Prisma.Decimal): Prisma.Decimal {
   if (ctx.isMain) return roundMoney(basePrice);
   const custom = ctx.custom.get(productId);
-  return custom ? roundMoney(custom) : applyMarkup(basePrice, ctx.markupPercent);
+  if (!custom) return applyMarkup(basePrice, ctx.markupPercent);
+  // never below base (admin may raise basePrice above a saved reseller price) — same rule as createOrder
+  return custom.lessThan(basePrice) ? roundMoney(basePrice) : roundMoney(custom);
 }
 
 function toCatalogGame(g: CatalogGameRow, ctx: PriceContext, includeBase: boolean): CatalogGame {
@@ -194,7 +196,7 @@ export async function getStorePrice(storeId: string, productId: string): Promise
   const basePrice = roundMoney(product.basePrice);
   if (store.isMain) return { price: basePrice, basePrice };
   const custom = await prisma.storeProductPrice.findUnique({ where: { storeId_productId: { storeId, productId } }, select: { price: true } });
-  if (custom) return { price: roundMoney(custom.price), basePrice };
+  if (custom) return { price: custom.price.lessThan(basePrice) ? basePrice : roundMoney(custom.price), basePrice };
   const settings = await prisma.settings.findUnique({ where: { id: 1 }, select: { defaultMarkupPercent: true } });
   return { price: applyMarkup(basePrice, settings?.defaultMarkupPercent ?? 10), basePrice };
 }
