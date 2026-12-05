@@ -164,7 +164,7 @@ const orderStatus = defineTool({
 const CreateOrderArgs = z
   .object({
     productId: Id.describe("Package id from list_packages"),
-    playerId: z.string().trim().max(40).optional().describe("Player ID / UID / Riot ID (Name#TAG) as the game needs"),
+    playerId: z.string().trim().max(40).optional().describe("Player ID / UID / Riot ID (Name#TAG) / Player Tag (#2PP9QYL8V) as the game needs"),
     zoneId: z.string().trim().max(10).optional().describe("Zone ID (only for games that need it)"),
     server: z.string().trim().max(20).optional().describe("Server (only for games that need it): Asia, America, Europe, TW/HK/MO"),
   })

@@ -14,7 +14,6 @@ import {
   SlugInput,
   WITHDRAWAL_STATUSES,
   adminCreateProduct,
-  adminListGames,
   adminUpdateProduct,
   enqueueBroadcast,
   findSuspiciousOrders,
@@ -157,36 +156,57 @@ const listWithdrawalsTool = defineTool({
   },
 });
 
-const MAX_PRODUCT_ROWS = 80;
+/** Lowercase letters/digits only, so "Free Fire", "free-fire" and "freefire" match. */
+function norm(s: string): string {
+  return s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+}
 
 const listProductsTool = defineTool({
   name: "list_products",
   description:
-    "List games and their products (product id, name, base price, active) including inactive ones. Call before propose_base_price or propose_toggle_product to get the product id.",
+    "All games and their packages in one compact list (including inactive ones). Each package line is \"name | $basePrice | id:<productId>\" " +
+    "plus \" | inactive\" when hidden. Call it once with no filter for a full price list, or with `game` for one game. " +
+    "Call before propose_base_price or propose_toggle_product to get the product id (never show ids to the user).",
   input: z
     .object({
-      gameSlug: z.string().trim().toLowerCase().min(1).max(40).optional().describe('Only this game, e.g. "mlbb"'),
-      search: z.string().trim().toLowerCase().min(1).max(40).optional().describe("Game or product name to search for"),
+      game: z.string().trim().min(1).max(40).optional().describe('Only this game: name, slug or alias, e.g. "mlbb", "ml" or "free fire"'),
+      search: z.string().trim().min(1).max(40).optional().describe('Only packages whose name contains this text, e.g. "weekly"'),
     })
     .strict(),
   kind: "read",
   async run(args, ctx) {
     requireAdmin(ctx);
-    const games = await adminListGames();
-    let rows = 0;
-    const out: { slug: string; game: string; active: boolean; products: { id: string; name: string; basePrice: string; active: boolean }[] }[] = [];
+    // Only the fields the list needs (lighter than adminListGames, which loads every game column).
+    const games = await prisma.game.findMany({
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      select: {
+        slug: true,
+        name: true,
+        aliases: true,
+        active: true,
+        products: { orderBy: [{ sortOrder: "asc" }, { basePrice: "asc" }], select: { id: true, name: true, basePrice: true, active: true } },
+      },
+    });
+    const wantGame = args.game ? norm(args.game) : "";
+    const wantProduct = args.search ? norm(args.search) : "";
+    const out: { game: string; inactive?: true; packages: string[] }[] = [];
+    let total = 0;
     for (const g of games) {
-      if (args.gameSlug && g.slug !== args.gameSlug && !g.aliases.some((a) => a.toLowerCase() === args.gameSlug)) continue;
-      const gameHit = !args.search || g.name.toLowerCase().includes(args.search) || g.slug.includes(args.search) || g.aliases.some((a) => a.toLowerCase().includes(args.search ?? ""));
-      const products = g.products.filter((p) => gameHit || p.name.toLowerCase().includes(args.search ?? ""));
+      if (wantGame) {
+        const keys = [g.slug, g.name, ...g.aliases].map(norm);
+        if (!keys.some((k) => k === wantGame || k.includes(wantGame) || (k.length >= 2 && wantGame.includes(k)))) continue;
+      }
+      const products = wantProduct ? g.products.filter((p) => norm(p.name).includes(wantProduct)) : g.products;
       if (products.length === 0) continue;
-      const take = products.slice(0, Math.max(0, MAX_PRODUCT_ROWS - rows));
-      rows += take.length;
-      out.push({ slug: g.slug, game: g.name, active: g.active, products: take.map((p) => ({ id: p.id, name: p.name, basePrice: p.basePrice, active: p.active })) });
-      if (rows >= MAX_PRODUCT_ROWS) break;
+      total += products.length;
+      out.push({
+        game: `${g.name} (${g.slug})`,
+        ...(g.active ? {} : { inactive: true as const }),
+        packages: products.map((p) => `${clip(p.name, 60)} | ${usd(p.basePrice)} | id:${p.id}${p.active ? "" : " | inactive"}`),
+      });
     }
-    if (out.length === 0) throw new AppError("NOT_FOUND", "No matching products", 404);
-    return { games: out };
+    if (out.length === 0) throw new AppError("NOT_FOUND", args.game ? `No game or package matches "${args.game}".` : "No matching products", 404);
+    return { totalPackages: total, games: out };
   },
 });
 

@@ -17,15 +17,17 @@ import { buildActorTools } from "./tools/index";
 import { actorIdOf, buildToolCtx, toJson } from "./tools/registry";
 import { runFastPath, menuReplies } from "./fastpath";
 import { validateQuickReplies } from "./tools/suggest";
+import { replyFromToolResults } from "./fallback";
 
 // ───────────────────────── Limits ─────────────────────────
 
 export const MAX_INPUT_CHARS = 1000;
-export const MAX_OUTPUT_CHARS = 1500;
+/** Output tokens per model step, every role: high enough for a full price list (no reply-length cap). */
+export const MAX_OUTPUT_TOKENS = 4096;
 export const RATE_LIMIT_PER_MIN = 10;
 const HISTORY_FOR_MODEL = 10;
 const HISTORY_STORED = 20;
-const MODEL_TIMEOUT_MS = 20_000;
+const MODEL_TIMEOUT_MS = 45_000;
 
 // ───────────────────────── Validation (step 1) ─────────────────────────
 
@@ -88,9 +90,9 @@ function wrapUser(text: string): string {
 
 // ───────────────────────── Output cleanup (step 8) ─────────────────────────
 
-/** Plain text only: drop HTML-like tags and markdown markers, ≤ 1500 chars. */
+/** Plain text only: drop HTML-like tags and markdown markers (no length cap). */
 function toPlainText(text: string): string {
-  const plain = text
+  return text
     .replace(/```[a-zA-Z0-9]*\n?/g, "")
     .replace(/<\/?[a-zA-Z][^>]*>/g, "")
     .replace(/\*\*|__/g, "")
@@ -98,7 +100,6 @@ function toPlainText(text: string): string {
     .replace(CONTROL_CHARS, "")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
-  return plain.length > MAX_OUTPUT_CHARS ? `${plain.slice(0, MAX_OUTPUT_CHARS - 3).trimEnd()}...` : plain;
 }
 
 // ───────────────────────── Step text merge ─────────────────────────
@@ -121,11 +122,24 @@ function similar(a: string, b: string): boolean {
   return common / Math.min(wa.size, wb.size) >= 0.7;
 }
 
-/** Text of all steps (text may come with a tool-call step), dropping earlier texts that a later step repeats. */
-function joinStepTexts(texts: string[]): string {
-  const list = texts.map((x) => x.trim()).filter(Boolean);
-  const kept = list.filter((x, i) => !list.slice(i + 1).some((later) => similar(x, later)));
-  return kept.join("\n");
+/** A tool-call step's text this short is a preamble ("Let me check...") when a later step has the answer. */
+const PREAMBLE_MAX_CHARS = 120;
+
+type StepText = { text: string; calledTools: boolean };
+
+/**
+ * Text of all steps (text may come with a tool-call step), dropping earlier texts that a later step repeats
+ * and short preambles of tool-call steps that a later step answers.
+ */
+function joinStepTexts(steps: StepText[]): string {
+  const list = steps.map((st) => ({ text: st.text.trim(), calledTools: st.calledTools })).filter((st) => st.text);
+  const kept = list.filter((st, i) => {
+    const later = list.slice(i + 1);
+    if (later.length === 0) return true;
+    if (st.calledTools && st.text.length <= PREAMBLE_MAX_CHARS) return false;
+    return !later.some((l) => similar(st.text, l.text));
+  });
+  return kept.map((st) => st.text).join("\n");
 }
 
 // ───────────────────────── Persistence ─────────────────────────
@@ -314,7 +328,10 @@ export async function runChat(input: { actor: AiActor; message: string }): Promi
       stopWhen: stepCountIs(stepLimit),
       // Last step: no tools, so the model always ends with a text answer (never only tool calls).
       prepareStep: ({ stepNumber }) => (stepNumber >= stepLimit - 1 ? { toolChoice: "none" as const } : undefined),
-      maxOutputTokens: isCustomer ? 400 : 800,
+      // No hidden reasoning: thinking tokens used the whole output budget and left the reply empty.
+      // Providers that cannot disable it fall back to their lowest setting.
+      reasoning: "none",
+      maxOutputTokens: MAX_OUTPUT_TOKENS,
       temperature: 0.3,
       abortSignal: AbortSignal.timeout(MODEL_TIMEOUT_MS),
       maxRetries: 1,
@@ -325,9 +342,12 @@ export async function runChat(input: { actor: AiActor; message: string }): Promi
 
     // 8. Output.
     // Text may come with a tool-call step, not only the last step.
-    const allText = joinStepTexts(result.steps.map((st) => st.text));
+    const allText = joinStepTexts(result.steps.map((st) => ({ text: st.text, calledTools: st.toolCalls.length > 0 })));
     let reply = toPlainText(allText);
-    if (!reply) reply = pendingActions.length > 0 ? TEXT.reviewActions(lang) : TEXT.emptyReply(lang);
+    // No text from the model: approval card text, else the data of the last read tool, else the canned reply.
+    if (!reply && pendingActions.length > 0) reply = TEXT.reviewActions(lang);
+    if (!reply) reply = toPlainText(replyFromToolResults(result.steps.flatMap((st) => st.toolResults), lang));
+    if (!reply) reply = TEXT.emptyReply(lang);
     let quickReplies = await safeValidate(turn.quickReplies, ctx);
     // No chips from the model (and no approval card) → the role menu, so the user always has a next step.
     if (pendingActions.length === 0 && quickReplies.length === 0) quickReplies = safeMenu(ctx);
