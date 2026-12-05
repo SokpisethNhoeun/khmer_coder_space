@@ -158,9 +158,9 @@ export function BannerManager({ endpoint }: BannerManagerProps) {
               <Card className='py-3 shadow-none'>
                 <CardContent className='flex flex-wrap items-center gap-3 px-3 sm:flex-nowrap'>
                   <ImagePreview src={b.imageUrl} name={b.title} className='h-14 w-24' />
-                  <div className='min-w-0 flex-1'>
+                  <div className='min-w-0 flex-1 basis-40'>
                     <div className='flex items-center gap-2'>
-                      <span className='truncate font-medium'>{b.title}</span>
+                      <span className='truncate text-sm font-medium'>{b.title}</span>
                       <StatusBadge status={b.active ? 'ACTIVE' : 'HIDDEN'} />
                     </div>
                     {b.subtitle ? (
@@ -173,7 +173,7 @@ export function BannerManager({ endpoint }: BannerManagerProps) {
                       </p>
                     ) : null}
                   </div>
-                  <div className='flex items-center gap-1'>
+                  <div className='ml-auto flex items-center gap-1'>
                     <Switch
                       size='sm'
                       checked={b.active}

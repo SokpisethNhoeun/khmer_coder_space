@@ -11,6 +11,9 @@ export function StoreMark({ name, logoUrl, className }: { name: string; logoUrl:
       <img
         src={logoUrl}
         alt={name}
+        width={32}
+        height={32}
+        decoding="async"
         className={cn("size-8 shrink-0 rounded-lg border object-contain", className)}
         onError={() => setFailed(true)}
       />

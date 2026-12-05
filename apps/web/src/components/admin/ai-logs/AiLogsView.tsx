@@ -11,12 +11,13 @@ import type { AiLogItem } from './types';
 export type AiLogsViewProps = {
   logs: AiLogItem[];
   flaggedOnly: boolean;
-  mainStoreId: string;
+  /** storeId -> slug ('main' for the main store). */
+  storeLabels: Record<string, string>;
 };
 
 /** Last 100 AI turns with a "Flagged only" toggle (?flagged=1). All text is rendered as plain text. */
-export function AiLogsView({ logs, flaggedOnly, mainStoreId }: AiLogsViewProps) {
-  const columns = useMemo(() => aiLogColumns(mainStoreId), [mainStoreId]);
+export function AiLogsView({ logs, flaggedOnly, storeLabels }: AiLogsViewProps) {
+  const columns = useMemo(() => aiLogColumns(storeLabels), [storeLabels]);
   const toggle = (
     <Button
       variant={flaggedOnly ? 'default' : 'outline'}

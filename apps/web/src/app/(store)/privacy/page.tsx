@@ -42,7 +42,7 @@ export default async function PrivacyPage() {
       <ContentSection title="Questions">
         <p>
           To ask about your data, reach us on the{" "}
-          <Link href={contactHref} className="text-[var(--brand)] hover:underline">
+          <Link href={contactHref} className="text-(--brand-text) hover:underline">
             Contact
           </Link>{" "}
           page.

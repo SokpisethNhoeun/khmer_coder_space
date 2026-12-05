@@ -1,4 +1,5 @@
 import { BrandingForm } from "@/components/dashboard/branding/branding-form";
+import PageContainer from "@/components/layout/page-container";
 import { Card, CardContent } from "@/components/ui/card";
 import { getResellerContext } from "../_lib/reseller";
 
@@ -8,26 +9,24 @@ export default async function DashboardBrandingPage() {
   const { store } = ctx;
 
   return (
-    <div className="max-w-2xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Branding</h1>
-        <p className="text-muted-foreground text-sm">How your store looks to customers.</p>
+    <PageContainer pageTitle="Branding" pageDescription="How your store looks to customers.">
+      <div className="max-w-2xl space-y-6">
+        <Card className="shadow-none">
+          <CardContent>
+            <BrandingForm
+              initial={{
+                name: store.name,
+                logoUrl: store.logoUrl ?? "",
+                primaryColor: store.primaryColor,
+                welcomeText: store.welcomeText ?? "",
+              }}
+              slug={store.slug}
+              storeUrl={ctx.storeUrl}
+              readOnly={ctx.readOnly}
+            />
+          </CardContent>
+        </Card>
       </div>
-      <Card className="shadow-none">
-        <CardContent>
-          <BrandingForm
-            initial={{
-              name: store.name,
-              logoUrl: store.logoUrl ?? "",
-              primaryColor: store.primaryColor,
-              welcomeText: store.welcomeText ?? "",
-            }}
-            slug={store.slug}
-            storeUrl={ctx.storeUrl}
-            readOnly={ctx.readOnly}
-          />
-        </CardContent>
-      </Card>
-    </div>
+    </PageContainer>
   );
 }

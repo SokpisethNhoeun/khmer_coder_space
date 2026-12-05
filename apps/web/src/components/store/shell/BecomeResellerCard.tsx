@@ -12,7 +12,7 @@ export function BecomeResellerCard({ loggedIn }: { loggedIn: boolean }) {
   return (
     <div className="bg-background rounded-lg border p-3 group-data-[collapsible=icon]:hidden">
       <div className="flex items-center gap-2 text-sm font-semibold">
-        <Store className="size-4" style={{ color: "var(--brand)" }} />
+        <Store className="size-4" style={{ color: "var(--brand-text)" }} />
         Become a reseller
       </div>
       <p className="text-muted-foreground mt-1 text-xs">Open your own top-up store and earn on every sale.</p>

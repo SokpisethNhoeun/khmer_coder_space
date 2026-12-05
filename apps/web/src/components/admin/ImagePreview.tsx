@@ -31,6 +31,8 @@ export function ImagePreview({ src, name, className, fit = 'cover' }: Props) {
     <img
       src={url}
       alt={name}
+      loading='lazy'
+      decoding='async'
       className={cn(box, fit === 'cover' ? 'object-cover' : 'object-contain')}
       onError={() => setBroken(true)}
     />

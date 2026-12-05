@@ -6,9 +6,9 @@ import { StatusBadge } from '@/components/admin/StatusBadge';
 import { formatDate } from '@/lib/client/format';
 import type { AiLogItem } from './types';
 
-function storeLabel(row: AiLogItem, mainStoreId: string): string {
+function storeLabel(row: AiLogItem, storeLabels: Record<string, string>): string {
   if (!row.storeId) return '-';
-  return row.storeId === mainStoreId ? 'main' : row.storeId;
+  return storeLabels[row.storeId] ?? row.storeId;
 }
 
 /** Plain text, truncated to one line; full text in the title tooltip. */
@@ -20,7 +20,7 @@ function TruncatedText({ text }: { text: string }) {
   );
 }
 
-export function aiLogColumns(mainStoreId: string): ColumnDef<AiLogItem>[] {
+export function aiLogColumns(storeLabels: Record<string, string>): ColumnDef<AiLogItem>[] {
   return [
     {
       id: 'time',
@@ -38,7 +38,7 @@ export function aiLogColumns(mainStoreId: string): ColumnDef<AiLogItem>[] {
       id: 'store',
       header: 'Store',
       cell: ({ row }) => {
-        const label = storeLabel(row.original, mainStoreId);
+        const label = storeLabel(row.original, storeLabels);
         return (
           <span className='block max-w-28 truncate font-mono text-xs' title={row.original.storeId ?? undefined}>
             {label}

@@ -25,6 +25,9 @@ export function BrandFallbackBanner({ name, logoUrl, welcomeText }: BrandFallbac
       <img
         src={logoUrl}
         alt={name}
+        width={320}
+        height={160}
+        decoding="async"
         className="h-32 w-2/5 max-w-xs shrink-0 rounded-lg object-contain sm:h-40"
         onError={() => setLogoFailed(true)}
       />

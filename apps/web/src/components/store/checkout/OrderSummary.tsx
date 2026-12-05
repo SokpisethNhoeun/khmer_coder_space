@@ -5,8 +5,8 @@ import { ORDER_STATUS_LABEL, money } from "@/lib/client/format";
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-start justify-between gap-4 text-sm">
-      <span className="text-muted-foreground">{label}</span>
-      <span className="text-right font-semibold break-all">{children}</span>
+      <span className="text-muted-foreground shrink-0">{label}</span>
+      <span className="min-w-0 text-right font-semibold break-words">{children}</span>
     </div>
   );
 }

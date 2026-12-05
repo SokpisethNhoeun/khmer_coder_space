@@ -7,7 +7,7 @@ import { useStorePath } from "@/lib/client/store-path";
 import { BannerFrame } from "./BannerFrame";
 
 /** One banner: title · subtitle · outline button (store-relative linkUrl) on the left, image on the right. */
-export function BannerSlide({ banner }: { banner: BannerView }) {
+export function BannerSlide({ banner, priority = false }: { banner: BannerView; priority?: boolean }) {
   const href = useStorePath();
   const [imageFailed, setImageFailed] = useState(false);
 
@@ -26,6 +26,11 @@ export function BannerSlide({ banner }: { banner: BannerView }) {
         <img
           src={banner.imageUrl}
           alt={banner.title}
+          width={320}
+          height={160}
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
+          decoding="async"
           className="h-32 w-2/5 max-w-xs shrink-0 rounded-lg object-cover sm:h-40"
           onError={() => setImageFailed(true)}
         />

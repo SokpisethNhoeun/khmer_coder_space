@@ -28,7 +28,11 @@ const columns: ColumnDef<OrderView>[] = [
       </div>
     )
   },
-  { accessorKey: 'productName', header: 'Product' },
+  {
+    accessorKey: 'productName',
+    header: 'Product',
+    cell: ({ row }) => <span className='block max-w-56 min-w-40 whitespace-normal'>{row.original.productName}</span>
+  },
   { accessorKey: 'playerDisplay', header: 'Player' },
   {
     id: 'sellPrice',

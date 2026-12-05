@@ -19,7 +19,7 @@ import { BecomeResellerCard } from "./BecomeResellerCard";
 import { isNavActive, storeNav } from "./nav";
 
 const itemClass =
-  "text-sidebar-foreground/80 hover:bg-sidebar-accent/40 data-active:bg-sidebar-accent data-active:font-semibold data-active:text-sidebar-accent-foreground data-active:[&>svg]:text-(--brand)";
+  "text-sidebar-foreground/80 hover:bg-sidebar-accent/40 data-active:bg-sidebar-accent data-active:font-semibold data-active:text-sidebar-accent-foreground data-active:[&>svg]:text-(--brand-text)";
 
 type StoreSidebarProps = { storeName: string; logoUrl: string | null; isMain: boolean; loggedIn: boolean };
 

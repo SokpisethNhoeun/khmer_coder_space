@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { getCatalogGame, getSavedIds, type PlayerInput } from "@shop/core";
@@ -14,14 +15,15 @@ type PageProps = {
 const ParamsSchema = z.object({ slug: z.string().trim().min(1).max(64) });
 const SearchSchema = z.object({ package: z.string().trim().min(1).max(64).optional().catch(undefined) });
 
-async function loadGame(rawSlug: string) {
+/** Cached per request: generateMetadata and the page share one catalog lookup. */
+const loadGame = cache(async (rawSlug: string) => {
   const params = ParamsSchema.safeParse({ slug: rawSlug });
   if (!params.success) return null;
   const store = await getCurrentStore();
   if (!store) return null;
   const game = await getCatalogGame(store.id, params.data.slug);
   return game ? { store, game } : null;
-}
+});
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;

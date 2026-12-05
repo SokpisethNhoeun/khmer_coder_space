@@ -15,7 +15,7 @@ export function HowItWorks() {
       {STEPS.map((step, i) => (
         <li key={step.title} className="space-y-2 rounded-lg border p-4">
           <div className="flex items-center gap-2">
-            <step.icon className="size-[18px] text-[var(--brand)]" aria-hidden />
+            <step.icon className="size-[18px] text-(--brand-text)" aria-hidden />
             <span className="text-sm font-semibold">
               {i + 1}. {step.title}
             </span>

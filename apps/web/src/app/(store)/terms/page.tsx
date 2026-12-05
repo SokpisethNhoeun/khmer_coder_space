@@ -42,7 +42,7 @@ export default async function TermsPage() {
       <ContentSection title="Failed orders and refunds">
         <p>
           If an order cannot be delivered, it is marked as failed and handled by the store. Ask us for help on the{" "}
-          <Link href={contactHref} className="text-[var(--brand)] hover:underline">
+          <Link href={contactHref} className="text-(--brand-text) hover:underline">
             Contact
           </Link>{" "}
           page.
@@ -54,7 +54,7 @@ export default async function TermsPage() {
       <ContentSection title="Your data">
         <p>
           How we handle your data is described in the{" "}
-          <Link href={privacyHref} className="text-[var(--brand)] hover:underline">
+          <Link href={privacyHref} className="text-(--brand-text) hover:underline">
             Privacy
           </Link>{" "}
           page.

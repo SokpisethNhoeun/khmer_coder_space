@@ -3,10 +3,16 @@ import { useState } from "react";
 import { initials } from "@/lib/client/format";
 import { cn } from "@/lib/utils";
 
-type GameImageProps = { src: string | null; name: string; className?: string };
+type GameImageProps = {
+  src: string | null;
+  name: string;
+  className?: string;
+  /** Above-the-fold image (game page header): load eagerly with high fetch priority. */
+  priority?: boolean;
+};
 
 /** Square game image (object-cover, rounded-lg, 1px border). Missing or broken image → neutral initials tile. */
-export function GameImage({ src, name, className }: GameImageProps) {
+export function GameImage({ src, name, className, priority = false }: GameImageProps) {
   const [failed, setFailed] = useState(false);
   const box = cn("aspect-square w-full overflow-hidden rounded-lg border", className);
 
@@ -19,7 +25,17 @@ export function GameImage({ src, name, className }: GameImageProps) {
   }
   return (
     <div className={box}>
-      <img src={src} alt={name} loading="lazy" className="size-full object-cover" onError={() => setFailed(true)} />
+      <img
+        src={src}
+        alt={name}
+        width={256}
+        height={256}
+        loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : "auto"}
+        decoding="async"
+        className="size-full object-cover"
+        onError={() => setFailed(true)}
+      />
     </div>
   );
 }

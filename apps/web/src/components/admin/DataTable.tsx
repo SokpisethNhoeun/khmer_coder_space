@@ -53,6 +53,9 @@ export function DataTable<T extends RowData>({
       features: dataTableFeatures,
       columns,
       data: rows,
+      // Compact default width hint: columns still grow to fit their content, but the table's
+      // min-width (sum of sizes) no longer forces a horizontal scroll on a normal desktop.
+      defaultColumn: { size: 100 },
       initialState: { pagination: { pageIndex: 0, pageSize: 10 } },
       autoResetPageIndex: true
     },

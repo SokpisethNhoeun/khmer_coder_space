@@ -12,9 +12,9 @@ export function BuySummary({ selected, loading, loggedIn }: BuySummaryProps) {
       <div className="flex items-center justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-0.5">
           <span className="text-muted-foreground text-sm">Selected package</span>
-          <span className="truncate text-sm">{selected ? selected.name : "None"}</span>
+          <span className="truncate text-sm">{selected ? selected.name : "Choose a package above"}</span>
         </div>
-        <span className="text-lg font-semibold">{selected ? money(selected.price) : "-"}</span>
+        {selected ? <span className="text-lg font-semibold">{money(selected.price)}</span> : null}
       </div>
       <BuyButton disabled={!selected} loading={loading} className="w-full" />
       {!loggedIn ? <p className="text-muted-foreground text-center text-sm">You will be asked to log in first.</p> : null}

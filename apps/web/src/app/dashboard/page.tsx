@@ -1,4 +1,5 @@
 import { CalendarDays, CircleCheck, Coins, PiggyBank, TrendingUp, Wallet } from "lucide-react";
+import PageContainer from "@/components/layout/page-container";
 import { getWallet, listOrders, salesByDay, salesSummary } from "@shop/core";
 import { SalesChart } from "@/components/admin/SalesChart";
 import { StatCard } from "@/components/admin/StatCard";
@@ -26,41 +27,39 @@ export default async function DashboardOverviewPage({ searchParams }: Props) {
   ]);
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Overview</h1>
-        <p className="text-muted-foreground text-sm">Your store at a glance.</p>
+    <PageContainer pageTitle="Overview" pageDescription="Your store at a glance.">
+      <div className="space-y-6">
+
+        {live ? (
+          <Alert>
+            <CircleCheck />
+            <AlertTitle>Your store is live</AlertTitle>
+            <AlertDescription>
+              <span>
+                Your store is live at{" "}
+                <a href={ctx.storeUrl} target="_blank" rel="noopener noreferrer" className="text-primary underline-offset-4 hover:underline">
+                  {ctx.storeUrl}
+                </a>
+              </span>
+            </AlertDescription>
+          </Alert>
+        ) : null}
+
+        <StoreUrlCard storeUrl={ctx.storeUrl} status={ctx.store.status} />
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <StatCard label="Wallet (deposit)" value={money(wallet.depositBalance)} hint="Store deposit" icon={Wallet} />
+          <StatCard label="Earnings" value={money(wallet.earningsBalance)} hint="Withdrawable profit" icon={PiggyBank} />
+          <StatCard label="Today sales" value={money(today.revenue)} hint={`${today.orders} ${today.orders === 1 ? "order" : "orders"}`} icon={TrendingUp} />
+          <StatCard label="Today profit" value={money(today.profit)} icon={Coins} />
+          <StatCard label="7-day sales" value={money(week.revenue)} hint={`${week.orders} ${week.orders === 1 ? "order" : "orders"}`} icon={CalendarDays} />
+          <StatCard label="7-day profit" value={money(week.profit)} icon={Coins} />
+        </div>
+
+        <SalesChart data={days} />
+
+        <RecentOrders orders={recentOrders} />
       </div>
-
-      {live ? (
-        <Alert>
-          <CircleCheck />
-          <AlertTitle>Your store is live</AlertTitle>
-          <AlertDescription>
-            <span>
-              Your store is live at{" "}
-              <a href={ctx.storeUrl} target="_blank" rel="noopener noreferrer" className="text-primary underline-offset-4 hover:underline">
-                {ctx.storeUrl}
-              </a>
-            </span>
-          </AlertDescription>
-        </Alert>
-      ) : null}
-
-      <StoreUrlCard storeUrl={ctx.storeUrl} status={ctx.store.status} />
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <StatCard label="Wallet (deposit)" value={money(wallet.depositBalance)} hint="Store deposit" icon={Wallet} />
-        <StatCard label="Earnings" value={money(wallet.earningsBalance)} hint="Withdrawable profit" icon={PiggyBank} />
-        <StatCard label="Today sales" value={money(today.revenue)} hint={`${today.orders} orders`} icon={TrendingUp} />
-        <StatCard label="Today profit" value={money(today.profit)} icon={Coins} />
-        <StatCard label="7-day sales" value={money(week.revenue)} hint={`${week.orders} orders`} icon={CalendarDays} />
-        <StatCard label="7-day profit" value={money(week.profit)} icon={Coins} />
-      </div>
-
-      <SalesChart data={days} />
-
-      <RecentOrders orders={recentOrders} />
-    </div>
+    </PageContainer>
   );
 }

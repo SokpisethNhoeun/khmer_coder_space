@@ -14,9 +14,9 @@ export function BannerSlider({ banners }: { banners: BannerView[] }) {
     <div className="space-y-3">
       <Carousel setApi={setApi} opts={{ loop: banners.length > 1 }} aria-label="Banners">
         <CarouselContent>
-          {banners.map((banner) => (
+          {banners.map((banner, i) => (
             <CarouselItem key={banner.id}>
-              <BannerSlide banner={banner} />
+              <BannerSlide banner={banner} priority={i === 0} />
             </CarouselItem>
           ))}
         </CarouselContent>

@@ -10,10 +10,24 @@ type CategoryChipsProps = {
   allowClear?: boolean;
 };
 
-/** Popular · Mobile · PC · Vouchers — small outline buttons, the active one uses the store brand. */
+/** (All ·) Popular · Mobile · PC · Vouchers — small outline buttons, the active one uses the store brand. */
+const ACTIVE = "border-(--brand) bg-(--brand) text-white hover:bg-(--brand) hover:text-white dark:border-(--brand) dark:bg-(--brand) dark:hover:bg-(--brand)";
+
 export function CategoryChips({ value, onChange, allowClear = false }: CategoryChipsProps) {
   return (
     <div role="group" aria-label="Game categories" className="flex flex-wrap gap-2">
+      {allowClear ? (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          aria-pressed={value === null}
+          onClick={() => onChange(null)}
+          className={cn(value === null && ACTIVE)}
+        >
+          All
+        </Button>
+      ) : null}
       {CATALOG_FILTERS.map((chip) => {
         const active = chip.value === value;
         return (
@@ -24,7 +38,7 @@ export function CategoryChips({ value, onChange, allowClear = false }: CategoryC
             variant="outline"
             aria-pressed={active}
             onClick={() => onChange(active ? (allowClear ? null : chip.value) : chip.value)}
-            className={cn(active && "border-(--brand) bg-(--brand) text-white hover:bg-(--brand) hover:text-white")}
+            className={cn(active && ACTIVE)}
           >
             {chip.label}
           </Button>

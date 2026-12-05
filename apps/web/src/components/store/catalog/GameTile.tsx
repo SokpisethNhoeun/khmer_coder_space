@@ -11,7 +11,7 @@ export function GameTile({ game }: { game: CatalogGame }) {
     <Link href={href(`/game/${game.slug}`)} className="group block min-w-0 space-y-2 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
       <GameImage src={game.imageUrl} name={game.name} />
       <div className="min-w-0">
-        <p className="truncate text-sm font-semibold group-hover:text-(--brand)">{game.name}</p>
+        <p className="truncate text-sm font-semibold group-hover:text-(--brand-text)">{game.name}</p>
         {game.tagline ? <p className="text-muted-foreground line-clamp-2 text-xs">{game.tagline}</p> : null}
       </div>
     </Link>

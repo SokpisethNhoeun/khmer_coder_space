@@ -38,17 +38,19 @@ export function GamesTable({ games }: Props) {
       {
         id: 'image',
         header: '',
+        size: 64,
         cell: ({ row }) => <ImagePreview src={row.original.imageUrl} name={row.original.name} className='size-10' />
       },
       {
         accessorKey: 'name',
         header: 'Game',
+        size: 260,
         cell: ({ row }) => (
           <div className='flex min-w-0 flex-col'>
             <span className='flex items-center gap-1.5 font-medium'>
               {row.original.name}
               {row.original.popular && (
-                <Star className='size-3.5 fill-amber-400 text-amber-400' aria-label='Popular' />
+                <Star className='text-primary fill-primary size-3.5' aria-label='Popular' />
               )}
             </span>
             <span className='text-muted-foreground truncate text-xs'>
@@ -60,16 +62,19 @@ export function GamesTable({ games }: Props) {
       {
         accessorKey: 'category',
         header: 'Category',
+        size: 110,
         cell: ({ row }) => CATEGORY_LABELS[row.original.category]
       },
       {
         accessorKey: 'inputPreset',
         header: 'Input',
+        size: 140,
         cell: ({ row }) => <span className='text-muted-foreground'>{PRESET_LABELS[row.original.inputPreset]}</span>
       },
       {
         id: 'products',
         header: 'Packages',
+        size: 100,
         cell: ({ row }) => {
           const total = row.original.products.length;
           const active = row.original.products.filter((p) => p.active).length;
@@ -84,16 +89,19 @@ export function GamesTable({ games }: Props) {
       {
         accessorKey: 'sortOrder',
         header: 'Order',
+        size: 80,
         cell: ({ row }) => <span className='tabular-nums'>{row.original.sortOrder}</span>
       },
       {
         id: 'status',
         header: 'Status',
+        size: 100,
         cell: ({ row }) => <StatusBadge status={row.original.active ? 'ACTIVE' : 'INACTIVE'} />
       },
       {
         id: 'actions',
         header: '',
+        size: 200,
         cell: ({ row }) => (
           <div className='flex justify-end gap-1'>
             <Button variant='ghost' size='sm' onClick={() => openEdit(row.original)}>

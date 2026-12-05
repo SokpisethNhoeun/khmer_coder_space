@@ -49,8 +49,8 @@ export function PackageList({ packages, selectedId, onSelect }: PackageListProps
                 onKeyDown={(e) => onKeyDown(e, i)}
                 className={cn(
                   "bg-background flex flex-col items-start gap-1 rounded-lg border p-3 text-left transition-colors outline-none",
-                  "hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-[var(--brand)]/40",
-                  checked && "border-[var(--brand)] ring-1 ring-[var(--brand)]",
+                  "hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-(--brand-text)/40",
+                  checked && "border-(--brand-text) ring-1 ring-(--brand-text)",
                 )}
               >
                 <span className="text-sm">{p.name}</span>
