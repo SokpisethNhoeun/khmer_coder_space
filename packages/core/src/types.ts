@@ -397,7 +397,7 @@ export const SaveGameIdsInput = z.object({
 });
 
 export const BrandingInput = z.object({
-  name: Name.optional(),
+  name: StoreName.optional(),
   logoUrl: OptionalUrl,
   primaryColor: HexColor.optional(),
   welcomeText: z.string().trim().max(300).optional(),

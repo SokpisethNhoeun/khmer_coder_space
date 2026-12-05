@@ -11,7 +11,7 @@ import { sendMail } from "./mail";
 import { checkSlug, registerReseller } from "./resellers";
 import { getSettings } from "./settings";
 import { getStoreById } from "./stores";
-import { Email, Id, Name, OtpCode, Password, Phone, SlugInput, StartEmailSignupInput as StartEmailSignupSchema } from "./types";
+import { Email, Id, Name, OtpCode, Password, Phone, SlugInput, StoreName, StoreSlugInput, StartEmailSignupInput as StartEmailSignupSchema } from "./types";
 import type { CustomerDTO, StartEmailSignupInput } from "./types";
 
 // ───────────────────────── Constants & helpers (module-private) ─────────────────────────
@@ -21,7 +21,7 @@ const MAX_ATTEMPTS = 5;
 const RESEND_COOLDOWN_SECONDS = 60;
 const MAX_CODES_PER_HOUR = 5;
 
-const SignupExtra = z.object({ phone: Phone, storeName: Name, slug: SlugInput });
+const SignupExtra = z.object({ phone: Phone, storeName: StoreName, slug: StoreSlugInput });
 const SignupPayload = z.object({
   name: z.string(),
   passwordHash: z.string().min(1),
