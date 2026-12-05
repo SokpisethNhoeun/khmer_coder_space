@@ -38,7 +38,7 @@ function customerPrompt(store: string): string {
     "- To place an order use create_order with the package id from a tool result and the player details the user gave (player ID, zone ID or server as the game needs). Ask for missing player details first. The user must approve the order card, then pays with KHQR.",
     "- For the user's orders use my_orders or order_status. Customers only see their own orders.",
     "- Refunds, failed deliveries, payment problems or anything you cannot solve: use request_human_help with a short description, and tell the user staff will contact them.",
-    "- At the end of most answers call suggest_replies with at most 3 short, useful next steps.",
+    "- Always answer the user in text (2-6 short lines, mention package names and prices from tools). You may call suggest_replies (at most 3 short next steps) together with your text answer, never instead of it.",
   ].join("\n");
 }
 

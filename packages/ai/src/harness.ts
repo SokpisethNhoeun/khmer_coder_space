@@ -131,11 +131,14 @@ type Persist = {
 
 /** Save AiConversation (last 20) + AiLog. Failures never break the reply. */
 async function persist(p: Persist): Promise<void> {
-  const messages: StoredMessage[] = [
+  // Canned fallback replies are logged but not kept as chat history: the model would copy them on later turns.
+  const canned = new Set([TEXT.emptyReply("en"), TEXT.emptyReply("km")]);
+  const keepTurn = p.source !== "fallback" && !canned.has(p.output);
+  const messages: StoredMessage[] = (keepTurn ? [
     ...p.history,
     { role: "user" as const, content: p.input },
     { role: "assistant" as const, content: p.output },
-  ].slice(-HISTORY_STORED);
+  ] : p.history).slice(-HISTORY_STORED);
 
   try {
     await prisma.aiConversation.upsert({
@@ -255,12 +258,15 @@ export async function runChat(input: { actor: AiActor; message: string }): Promi
   const turn = newTurn();
   const isCustomer = actor.type === "CUSTOMER";
   try {
+    const maxSteps = isCustomer ? 3 : 5;
     const result = await generateText({
       model: getModel(isCustomer ? "customer" : "staff"),
       instructions: buildInstructions(ctx),
       messages: toModelMessages(history, text),
       tools: buildActorTools(ctx, turn),
-      stopWhen: stepCountIs(isCustomer ? 3 : 5),
+      stopWhen: stepCountIs(maxSteps),
+      // Last step: no tools, so the model always ends with a text answer (never only tool calls).
+      prepareStep: ({ stepNumber }) => (stepNumber >= maxSteps - 1 ? { toolChoice: "none" as const } : undefined),
       maxOutputTokens: isCustomer ? 400 : 800,
       temperature: 0.3,
       abortSignal: AbortSignal.timeout(MODEL_TIMEOUT_MS),
@@ -271,10 +277,12 @@ export async function runChat(input: { actor: AiActor; message: string }): Promi
     const pendingActions = turn.pendingActions.slice();
 
     // 8. Output.
-    let reply = toPlainText(result.text);
+    // Text may come with a tool-call step, not only the last step.
+    const allText = result.steps.map((st) => st.text).filter(Boolean).join("\n");
+    let reply = toPlainText(allText);
     if (!reply) reply = pendingActions.length > 0 ? TEXT.reviewActions(lang) : TEXT.emptyReply(lang);
     let quickReplies = await safeValidate(turn.quickReplies, ctx);
-    if (!result.text && pendingActions.length === 0 && quickReplies.length === 0) quickReplies = safeMenu(ctx);
+    if (!allText && pendingActions.length === 0 && quickReplies.length === 0) quickReplies = safeMenu(ctx);
 
     await persist({ ctx, history, input: text, output: reply, toolCalls: turn.toolCalls, flagged, source: "model" });
     return { reply, pendingActions, quickReplies, flagged, source: "model" };
