@@ -8,6 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -53,7 +54,10 @@ export function StoreUserMenu({ customer }: { customer: CustomerDTO | null }) {
         <ChevronDown className="text-muted-foreground size-4" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
-        <DropdownMenuLabel className="truncate">{name}</DropdownMenuLabel>
+        {/* Base UI: a GroupLabel must live inside a Group, or opening the menu throws. */}
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="truncate">{name}</DropdownMenuLabel>
+        </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => router.push(href("/account"))}>
           <UserRound className="size-4" />

@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ChevronsUpDown, LogOut, ShieldCheck, Store } from 'lucide-react';
+import { ChevronsUpDown, LogOut, Settings, ShieldCheck, Store } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -88,7 +88,7 @@ export default function AppSidebar({ area, title, user }: AppSidebarProps) {
         ))}
       </SidebarContent>
       <SidebarFooter className={railPadding}>
-        <NavUser user={user} />
+        <NavUser user={user} area={resolvedArea} />
       </SidebarFooter>
       <SidebarRail className='hover:after:bg-transparent' />
     </Sidebar>
@@ -115,8 +115,8 @@ function NavMainItem({ item, pathname }: { item: NavItem; pathname: string }) {
   );
 }
 
-function NavUser({ user }: { user?: { name: string; email: string } }) {
-  const { isMobile, state } = useSidebar();
+function NavUser({ user, area }: { user?: { name: string; email: string }; area: StaffArea }) {
+  const { isMobile, state, setOpenMobile } = useSidebar();
   const { logout, pending } = useLogout();
   const railMenu = state === 'collapsed' && !isMobile;
   const name = user?.name || 'Account';
@@ -152,6 +152,13 @@ function NavUser({ user }: { user?: { name: string; email: string } }) {
               </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
+            <DropdownMenuItem
+              render={<Link href={area === 'admin' ? '/admin/settings' : '/dashboard/settings'} />}
+              onClick={() => setOpenMobile(false)}
+            >
+              <Settings />
+              Settings
+            </DropdownMenuItem>
             <DropdownMenuItem disabled={pending} onClick={() => void logout()}>
               <LogOut />
               Log out
