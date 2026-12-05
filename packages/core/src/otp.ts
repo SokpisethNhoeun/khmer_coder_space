@@ -11,7 +11,7 @@ import { sendMail } from "./mail";
 import { checkSlug, registerReseller } from "./resellers";
 import { getSettings } from "./settings";
 import { getStoreById } from "./stores";
-import { Email, Id, Name, OtpCode, Password, Phone, SlugInput, StoreName, StoreSlugInput, StartEmailSignupInput as StartEmailSignupSchema } from "./types";
+import { Email, Id, OtpCode, Password, Phone, StoreName, StoreSlugInput, StartEmailSignupInput as StartEmailSignupSchema } from "./types";
 import type { CustomerDTO, StartEmailSignupInput } from "./types";
 
 // ───────────────────────── Constants & helpers (module-private) ─────────────────────────
