@@ -60,6 +60,14 @@
         {
           "name": "Twilight Pass",
           "basePrice": "9.50"
+        },
+        {
+          "name": "1412 Diamonds",
+          "basePrice": "23.50"
+        },
+        {
+          "name": "2195 Diamonds",
+          "basePrice": "36.50"
         }
       ]
     },
@@ -105,6 +113,14 @@
         {
           "name": "Monthly Membership",
           "basePrice": "8.50"
+        },
+        {
+          "name": "5600 Diamonds",
+          "basePrice": "50.00"
+        },
+        {
+          "name": "Level Up Pass",
+          "basePrice": "3.90"
         }
       ]
     },
@@ -143,6 +159,14 @@
         {
           "name": "3850 UC",
           "basePrice": "49.00"
+        },
+        {
+          "name": "8100 UC",
+          "basePrice": "98.00"
+        },
+        {
+          "name": "Royale Pass",
+          "basePrice": "9.50"
         }
       ]
     },
@@ -180,6 +204,14 @@
         {
           "name": "2240 Genesis Crystals",
           "basePrice": "29.90"
+        },
+        {
+          "name": "3880 Genesis Crystals",
+          "basePrice": "49.90"
+        },
+        {
+          "name": "6480 Genesis Crystals",
+          "basePrice": "79.90"
         }
       ]
     },
@@ -213,6 +245,10 @@
         {
           "name": "2400 CP",
           "basePrice": "24.50"
+        },
+        {
+          "name": "5000 CP",
+          "basePrice": "49.00"
         }
       ]
     },
@@ -246,6 +282,10 @@
         {
           "name": "800 Tokens",
           "basePrice": "9.80"
+        },
+        {
+          "name": "1600 Tokens",
+          "basePrice": "19.50"
         }
       ]
     },
@@ -276,6 +316,10 @@
         {
           "name": "2050 VP",
           "basePrice": "19.90"
+        },
+        {
+          "name": "3650 VP",
+          "basePrice": "34.90"
         }
       ]
     },
@@ -305,6 +349,10 @@
         {
           "name": "1700 Robux card",
           "basePrice": "19.99"
+        },
+        {
+          "name": "4500 Robux card",
+          "basePrice": "49.99"
         }
       ]
     },
@@ -463,6 +511,10 @@
         {
           "name": "250 Diamonds",
           "basePrice": "4.70"
+        },
+        {
+          "name": "500 Diamonds",
+          "basePrice": "9.40"
         }
       ]
     },
@@ -549,6 +601,10 @@
         {
           "name": "$20 card",
           "basePrice": "21.20"
+        },
+        {
+          "name": "$50 card",
+          "basePrice": "52.90"
         }
       ]
     },
@@ -579,6 +635,10 @@
         {
           "name": "$25 card",
           "basePrice": "26.20"
+        },
+        {
+          "name": "$50 card",
+          "basePrice": "52.40"
         }
       ]
     },
