@@ -1,57 +1,33 @@
 'use client';
-import { navGroups } from '@/config/nav-config';
 import { KBarAnimator, KBarPortal, KBarPositioner, KBarProvider, KBarSearch } from 'kbar';
 import { Kbd } from '@/components/ui/kbd';
 import { useRouter } from 'next/navigation';
 import { useMemo } from 'react';
 import RenderResults from './render-result';
 import useThemeSwitching from './use-theme-switching';
-import { useFilteredNavGroups } from '@/hooks/use-nav';
+import { useStaffNav } from '@/hooks/use-nav';
+import type { StaffArea } from '@/types';
 
-export default function KBar({ children }: { children: React.ReactNode }) {
+export default function KBar({ area, children }: { area?: StaffArea; children: React.ReactNode }) {
   const router = useRouter();
-  const filteredGroups = useFilteredNavGroups(navGroups);
+  const groups = useStaffNav(area);
 
-  // These action are for the navigation
-  const actions = useMemo(() => {
-    // Define navigateTo inside the useMemo callback to avoid dependency array issues
-    const navigateTo = (url: string) => {
-      router.push(url);
-    };
-
-    const allItems = filteredGroups.flatMap((group) => group.items);
-
-    return allItems.flatMap((navItem) => {
-      // Only include base action if the navItem has a real URL and is not just a container
-      const baseAction =
-        navItem.url !== '#'
-          ? {
-              id: `${navItem.title.toLowerCase()}Action`,
-              name: navItem.title,
-              shortcut: navItem.shortcut,
-              keywords: navItem.title.toLowerCase(),
-              section: 'Navigation',
-              subtitle: `Go to ${navItem.title}`,
-              perform: () => navigateTo(navItem.url)
-            }
-          : null;
-
-      // Map child items into actions
-      const childActions =
-        navItem.items?.map((childItem) => ({
-          id: `${childItem.title.toLowerCase()}Action`,
-          name: childItem.title,
-          shortcut: childItem.shortcut,
-          keywords: childItem.title.toLowerCase(),
-          section: navItem.title,
-          subtitle: `Go to ${childItem.title}`,
-          perform: () => navigateTo(childItem.url)
-        })) ?? [];
-
-      // Return only valid actions (ignoring null base actions for containers)
-      return baseAction ? [baseAction, ...childActions] : childActions;
-    });
-  }, [router, filteredGroups]);
+  // Navigation actions from the staff nav config (Cmd+K)
+  const actions = useMemo(
+    () =>
+      groups.flatMap((group) =>
+        group.items.map((item) => ({
+          id: `nav:${item.url}`,
+          name: item.title,
+          shortcut: item.shortcut,
+          keywords: item.title.toLowerCase(),
+          section: group.label || 'Navigation',
+          subtitle: `Go to ${item.title}`,
+          perform: () => router.push(item.url)
+        }))
+      ),
+    [router, groups]
+  );
 
   return (
     <KBarProvider actions={actions}>

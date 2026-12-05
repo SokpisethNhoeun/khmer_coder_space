@@ -1,11 +1,14 @@
 'use client';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { ChevronsUpDown, LogOut, ShieldCheck, Store } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
 import {
@@ -18,220 +21,106 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
   SidebarRail,
   useSidebar
 } from '@/components/ui/sidebar';
-import { navGroups } from '@/config/nav-config';
-import { useFilteredNavGroups } from '@/hooks/use-nav';
-import { cn } from '@/lib/utils';
-import type { NavItem } from '@/types';
-import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { Icons } from '@/components/icons';
+import { UserAvatarProfile } from '@/components/user-avatar-profile';
+import { areaFromPath } from '@/config/nav-config';
+import { isActiveNavPath, useStaffNav } from '@/hooks/use-nav';
+import { useLogout } from '@/components/layout/use-logout';
+import type { NavItem, StaffArea } from '@/types';
 
-// Nav styling lives here so ui/sidebar.tsx stays identical to upstream.
-// Active = soft pill + medium weight + primary-coloured icon. Hover is the same pill at 30%,
-// so a hovered item never reads as a second active one (theme pills are tuned for this).
+// Active = soft pill + medium weight + primary-coloured icon (template nav styling).
 const itemClass =
   'text-sidebar-foreground/80 hover:bg-sidebar-accent/30 hover:text-sidebar-foreground data-active:bg-sidebar-accent data-active:font-medium data-active:text-sidebar-accent-foreground data-active:hover:bg-sidebar-accent [&>svg]:text-sidebar-foreground/60 data-active:[&>svg:first-child]:text-sidebar-primary';
-// A parent whose child is the current page gets weight + icon colour, but not the pill:
-// only the actual page is highlighted, so there's one pill per screen.
-const branchActiveClass =
-  'font-medium text-sidebar-foreground [&>svg:first-child]:text-sidebar-primary';
-const subItemClass =
-  'text-sidebar-foreground/80 hover:bg-sidebar-accent/30 hover:text-sidebar-foreground data-active:bg-sidebar-accent data-active:font-medium data-active:text-sidebar-accent-foreground data-active:hover:bg-sidebar-accent';
-// 4px horizontal padding on the icon rail lets 32px buttons fit the 2.375rem rail
 const railPadding = 'group-data-[collapsible=icon]:px-1';
 
-export default function AppSidebar() {
+export type AppSidebarProps = {
+  area?: StaffArea;
+  title?: string;
+  user?: { name: string; email: string };
+};
+
+export default function AppSidebar({ area, title, user }: AppSidebarProps) {
   const pathname = usePathname();
-  const filteredGroups = useFilteredNavGroups(navGroups);
+  const resolvedArea = area ?? areaFromPath(pathname);
+  const groups = useStaffNav(resolvedArea);
+  const HeaderIcon = resolvedArea === 'admin' ? ShieldCheck : Store;
+  const heading = title ?? (resolvedArea === 'admin' ? 'Admin' : 'Reseller');
 
   return (
     <Sidebar collapsible='icon' variant='inset'>
-      <SidebarHeader className={railPadding} />
+      <SidebarHeader className={railPadding}>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              size='lg'
+              render={<Link href={resolvedArea === 'admin' ? '/admin' : '/dashboard'} />}
+              tooltip={heading}
+            >
+              <span className='bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-lg'>
+                <HeaderIcon className='size-4' />
+              </span>
+              <span className='flex min-w-0 flex-col leading-tight'>
+                <span className='truncate font-semibold'>{heading}</span>
+                <span className='text-muted-foreground truncate text-xs'>
+                  {resolvedArea === 'admin' ? 'Admin panel' : 'Reseller dashboard'}
+                </span>
+              </span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarHeader>
       <SidebarContent className='overflow-x-hidden'>
-        {filteredGroups.map((group) => (
+        {groups.map((group) => (
           <SidebarGroup key={group.label || 'ungrouped'} className={railPadding}>
             {group.label && (
-              // The rail hides labels by pulling them up over the previous group's last item
-              // (-mt-8 + opacity-0); without pointer-events-none they swallow its clicks
               <SidebarGroupLabel className='group-data-[collapsible=icon]:pointer-events-none'>
                 {group.label}
               </SidebarGroupLabel>
             )}
             <SidebarMenu className='gap-0.5'>
               {group.items.map((item) => (
-                <NavMainItem key={item.title} item={item} pathname={pathname} />
+                <NavMainItem key={item.url} item={item} pathname={pathname} />
               ))}
             </SidebarMenu>
           </SidebarGroup>
         ))}
       </SidebarContent>
       <SidebarFooter className={railPadding}>
-        <NavUser />
+        <NavUser user={user} />
       </SidebarFooter>
       <SidebarRail className='hover:after:bg-transparent' />
     </Sidebar>
   );
 }
 
-function isActivePath(pathname: string, url: string) {
-  return pathname === url || (url !== '/' && url !== '#' && pathname.startsWith(`${url}/`));
-}
-
 function NavMainItem({ item, pathname }: { item: NavItem; pathname: string }) {
-  const { state, isMobile, setOpenMobile } = useSidebar();
-  const Icon = item.icon ? Icons[item.icon] : Icons.logo;
-  const children = item.items ?? [];
-  const closeMobile = () => setOpenMobile(false);
-
-  if (children.length === 0) {
-    const active = isActivePath(pathname, item.url);
-    return (
-      <SidebarMenuItem>
-        <SidebarMenuButton
-          render={
-            <Link
-              href={item.url}
-              aria-label={item.title}
-              aria-current={active ? 'page' : undefined}
-            />
-          }
-          tooltip={item.title}
-          isActive={active}
-          className={itemClass}
-          onClick={closeMobile}
-        >
-          <Icon />
-          <span>{item.title}</span>
-        </SidebarMenuButton>
-      </SidebarMenuItem>
-    );
-  }
-
-  const hasActiveChild = children.some((child) => isActivePath(pathname, child.url));
-
-  // The icon rail hides sub-items, so a group opens its links in a menu to the right instead
-  if (state === 'collapsed' && !isMobile) {
-    return (
-      <SidebarMenuItem>
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <SidebarMenuButton
-                tooltip={item.title}
-                isActive={hasActiveChild}
-                className={cn(
-                  itemClass,
-                  'data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground'
-                )}
-              />
-            }
-          >
-            <Icon />
-            <span>{item.title}</span>
-          </DropdownMenuTrigger>
-          {/* sideOffset 16 clears the rail's own padding so the menu doesn't touch the panel */}
-          <DropdownMenuContent
-            side='right'
-            align='start'
-            sideOffset={16}
-            className='w-auto min-w-56 p-0 shadow-lg'
-          >
-            <DropdownMenuGroup className='border-b px-2.5 py-2'>
-              <DropdownMenuLabel className='text-foreground flex items-center gap-2 p-0 text-sm'>
-                <Icon className='text-muted-foreground size-4' />
-                {item.title}
-                <span className='text-muted-foreground ml-auto text-xs font-normal tabular-nums'>
-                  {children.length}
-                </span>
-              </DropdownMenuLabel>
-            </DropdownMenuGroup>
-            <DropdownMenuGroup className='max-h-96 overflow-y-auto p-1'>
-              {children.map((child) => {
-                const ChildIcon = child.icon ? Icons[child.icon] : null;
-                const active = isActivePath(pathname, child.url);
-                return (
-                  <DropdownMenuItem
-                    key={child.title}
-                    render={
-                      <Link
-                        href={child.url}
-                        aria-label={child.title}
-                        aria-current={active ? 'page' : undefined}
-                      />
-                    }
-                    className={cn(
-                      '[&_svg]:text-muted-foreground',
-                      active && 'bg-accent text-accent-foreground font-medium'
-                    )}
-                  >
-                    {ChildIcon && <ChildIcon />}
-                    {child.title}
-                  </DropdownMenuItem>
-                );
-              })}
-            </DropdownMenuGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </SidebarMenuItem>
-    );
-  }
-
-  const branchActive = hasActiveChild && !isActivePath(pathname, item.url);
-
+  const { setOpenMobile } = useSidebar();
+  const active = isActiveNavPath(pathname, item);
+  const Icon = item.icon;
   return (
-    <Collapsible defaultOpen={item.isActive || hasActiveChild} render={<SidebarMenuItem />}>
-      <CollapsibleTrigger
-        render={
-          <SidebarMenuButton
-            tooltip={item.title}
-            isActive={isActivePath(pathname, item.url)}
-            className={cn('group/collapsible', itemClass, branchActive && branchActiveClass)}
-          />
-        }
+    <SidebarMenuItem>
+      <SidebarMenuButton
+        render={<Link href={item.url} aria-current={active ? 'page' : undefined} />}
+        tooltip={item.title}
+        isActive={active}
+        className={itemClass}
+        onClick={() => setOpenMobile(false)}
       >
-        {item.icon && <Icon />}
+        {Icon && <Icon />}
         <span>{item.title}</span>
-        <Icons.chevronRight className='ml-auto transition-transform duration-200 group-data-panel-open/collapsible:rotate-90' />
-      </CollapsibleTrigger>
-      <CollapsibleContent>
-        <SidebarMenuSub className='gap-0.5 py-1'>
-          {children.map((child) => {
-            const active = isActivePath(pathname, child.url);
-            return (
-              <SidebarMenuSubItem key={child.title}>
-                <SidebarMenuSubButton
-                  render={
-                    <Link
-                      href={child.url}
-                      aria-label={child.title}
-                      aria-current={active ? 'page' : undefined}
-                    />
-                  }
-                  isActive={active}
-                  className={subItemClass}
-                  onClick={closeMobile}
-                >
-                  <span>{child.title}</span>
-                </SidebarMenuSubButton>
-              </SidebarMenuSubItem>
-            );
-          })}
-        </SidebarMenuSub>
-      </CollapsibleContent>
-    </Collapsible>
+      </SidebarMenuButton>
+    </SidebarMenuItem>
   );
 }
 
-function NavUser() {
-  const router = useRouter();
+function NavUser({ user }: { user?: { name: string; email: string } }) {
   const { isMobile, state } = useSidebar();
+  const { logout, pending } = useLogout();
   const railMenu = state === 'collapsed' && !isMobile;
+  const name = user?.name || 'Account';
+  const email = user?.email ?? '';
 
   return (
     <SidebarMenu>
@@ -245,13 +134,9 @@ function NavUser() {
               />
             }
           >
-            <Icons.account />
-            <span className='truncate'>Account</span>
-            <Icons.chevronsUpDown className='text-muted-foreground ml-auto size-4' />
+            <UserAvatarProfile name={name} email={email} showInfo />
+            <ChevronsUpDown className='text-muted-foreground ml-auto size-4' />
           </DropdownMenuTrigger>
-          {/* Desktop: opens to the right, bottom edge aligned with the content panel
-              (alignOffset -8); 8px gap when expanded, 16px off the icon rail.
-              Mobile: opens upwards inside the sheet. */}
           <DropdownMenuContent
             className={isMobile ? 'w-(--anchor-width) min-w-60' : 'w-64'}
             side={isMobile ? 'top' : 'right'}
@@ -260,8 +145,17 @@ function NavUser() {
             alignOffset={isMobile ? 0 : -8}
           >
             <DropdownMenuGroup>
-              <DropdownMenuLabel>Account</DropdownMenuLabel>
+              <DropdownMenuLabel className='p-0 font-normal'>
+                <div className='px-1 py-1.5'>
+                  <UserAvatarProfile name={name} email={email} showInfo />
+                </div>
+              </DropdownMenuLabel>
             </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem disabled={pending} onClick={() => void logout()}>
+              <LogOut />
+              Log out
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>

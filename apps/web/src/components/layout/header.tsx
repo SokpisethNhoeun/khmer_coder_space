@@ -1,8 +1,9 @@
-import { Separator } from '../ui/separator';
-import { Breadcrumbs } from '../breadcrumbs';
-import SearchInput from '../search-input';
-import { ThemeModeToggle } from '../themes/theme-mode-toggle';
-import { SidebarToggle } from './sidebar-toggle';
+import { Separator } from '@/components/ui/separator';
+import { Breadcrumbs } from '@/components/breadcrumbs';
+import SearchInput from '@/components/search-input';
+import { ThemeModeToggle } from '@/components/themes/theme-mode-toggle';
+import { SidebarToggle } from '@/components/layout/sidebar-toggle';
+import { LogoutButton } from '@/components/layout/logout-button';
 
 export default function Header() {
   return (
@@ -15,10 +16,11 @@ export default function Header() {
         />
         <Breadcrumbs />
       </div>
-
       <div className='flex shrink-0 items-center gap-1'>
         <SearchInput />
-        <ThemeModeToggle />      </div>
+        <ThemeModeToggle />
+        <LogoutButton />
+      </div>
     </header>
   );
 }
