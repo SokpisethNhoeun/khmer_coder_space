@@ -198,6 +198,26 @@ async function persist(p: Persist): Promise<void> {
 
 // ───────────────────────── Helpers ─────────────────────────
 
+// In-process reservation, taken synchronously before any await: turns still waiting on the model
+// are counted too, so a burst of parallel requests cannot pass the per-minute limit (AiLog rows are
+// only written when a turn ends). The AiLog count below still covers restarts.
+const recentTurns = new Map<string, number[]>();
+function reserveTurn(actor: AiActor): boolean {
+  const key = `${actor.type}:${actorIdOf(actor)}`;
+  const now = Date.now();
+  const times = (recentTurns.get(key) ?? []).filter((t) => now - t < 60_000);
+  if (times.length >= RATE_LIMIT_PER_MIN) {
+    recentTurns.set(key, times);
+    return false;
+  }
+  times.push(now);
+  recentTurns.set(key, times);
+  if (recentTurns.size > 5000) {
+    for (const [k, v] of recentTurns) if (v.every((t) => now - t >= 60_000)) recentTurns.delete(k);
+  }
+  return true;
+}
+
 async function countRecent(actor: AiActor): Promise<number> {
   return prisma.aiLog.count({
     where: { actorType: actor.type, actorId: actorIdOf(actor), createdAt: { gt: new Date(Date.now() - 60_000) } },
@@ -251,7 +271,7 @@ export async function runChat(input: { actor: AiActor; message: string }): Promi
   const lang: Lang = detectLang(text);
 
   // 3. Rate limit (not logged).
-  if ((await countRecent(actor)) >= RATE_LIMIT_PER_MIN) {
+  if (!reserveTurn(actor) || (await countRecent(actor)) >= RATE_LIMIT_PER_MIN) {
     return { reply: TEXT.rateLimited(lang), pendingActions: [], quickReplies: [], flagged, source: "fallback" };
   }
 
