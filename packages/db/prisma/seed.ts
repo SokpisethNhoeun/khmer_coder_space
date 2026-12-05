@@ -12,6 +12,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, Prisma } from "../src/generated/prisma/client";
+import { seedDemoData } from "./seed-demo";
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }),
@@ -185,6 +186,8 @@ async function main() {
       create: { storeId: demoStore.id, productId: p.id, price },
     });
   }
+
+  await seedDemoData(prisma, DEMO_PASSWORD);
 
   console.log(`Seed done: ${catalog.games.length} games, ${products.length} products, ${catalog.banners.length} banners, main + demo stores, demo admin/reseller/customer accounts.`);
 }
