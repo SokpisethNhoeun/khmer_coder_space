@@ -1,7 +1,9 @@
 "use client";
 import { useRef, type KeyboardEvent } from "react";
 import { money } from "@/lib/client/format";
+import { CircleCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PackageIcon, packageAmount } from "./PackageIcon";
 import type { GamePackage } from "./buy-form";
 
 type PackageListProps = {
@@ -35,6 +37,7 @@ export function PackageList({ packages, selectedId, onSelect }: PackageListProps
           {packages.map((p, i) => {
             const checked = p.id === selectedId;
             const focusable = checked || (selectedId === null && i === 0);
+            const amount = packageAmount(p.name);
             return (
               <button
                 key={p.id}
@@ -48,13 +51,24 @@ export function PackageList({ packages, selectedId, onSelect }: PackageListProps
                 onClick={() => onSelect(p.id)}
                 onKeyDown={(e) => onKeyDown(e, i)}
                 className={cn(
-                  "bg-background flex flex-col items-start gap-1 rounded-lg border p-3 text-left transition-colors outline-none",
-                  "hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-(--brand-text)/40",
-                  checked && "border-(--brand-text) ring-1 ring-(--brand-text)",
+                  "bg-card relative flex items-center gap-3 rounded-xl border p-3 text-left shadow-xs transition-all outline-none",
+                  "hover:-translate-y-0.5 hover:border-(--brand-text)/50 hover:shadow-md focus-visible:ring-3 focus-visible:ring-(--brand-text)/40",
+                  checked && "border-(--brand-text) bg-(--brand)/5 ring-1 ring-(--brand-text)",
                 )}
               >
-                <span className="text-sm">{p.name}</span>
-                <span className="text-sm font-semibold">{money(p.price)}</span>
+                <PackageIcon name={p.name} active={checked} />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  {amount ? (
+                    <span className="truncate text-sm">
+                      <span className="text-base font-semibold">{amount.amount}</span>{" "}
+                      <span className="text-muted-foreground">{amount.unit}</span>
+                    </span>
+                  ) : (
+                    <span className="truncate text-sm font-medium">{p.name}</span>
+                  )}
+                  <span className="text-sm font-semibold text-(--brand-text)">{money(p.price)}</span>
+                </span>
+                {checked ? <CircleCheck className="absolute top-2 right-2 size-4 text-(--brand-text)" aria-hidden /> : null}
               </button>
             );
           })}
