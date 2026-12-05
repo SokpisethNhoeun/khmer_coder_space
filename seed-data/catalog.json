@@ -1,0 +1,643 @@
+{
+  "version": 1,
+  "currency": "USD",
+  "notes": [
+    "Demo prices, not real. basePrice is a decimal string (2 dp).",
+    "imageUrl values are absolute https URLs (hotlinked). Admin can change any of them later in /admin.",
+    "Game icons and banner images come from the official Google Play listings (play-lh.googleusercontent.com; icons sized =s512, banners =w1280-h720) or Wikimedia Commons logos (Valorant, Steam, Google Play, PlayStation).",
+    "All game names, icons and screenshots are trademarks/property of their owners. Local demo only; for a public store use artwork you have rights to (e.g. publisher reseller kits).",
+    "Google may rotate store image URLs; if one breaks, set a new imageUrl in /admin.",
+    "next.config images.remotePatterns must allow play-lh.googleusercontent.com and upload.wikimedia.org (or render with a plain <img>).",
+    "If an image fails to load, the UI falls back to the neutral initials tile.",
+    "tagline is the short line shown under the game tile (e.g. 'Diamonds, Weekly Pass')."
+  ],
+  "games": [
+    {
+      "slug": "mlbb",
+      "name": "Mobile Legends: Bang Bang",
+      "category": "MOBILE",
+      "inputPreset": "PLAYER_ID_ZONE",
+      "popular": true,
+      "sortOrder": 0,
+      "currencyName": "Diamonds",
+      "tagline": "Diamonds, Weekly Pass",
+      "aliases": [
+        "ml",
+        "mlbb",
+        "mobile legend",
+        "ម៉ូបាយ"
+      ],
+      "imageUrl": "https://play-lh.googleusercontent.com/r3VU-78TGaJWewvEll8oNl0SF-ESsOiS--jQkdcSOSblzu9fY0j3xWA49pIjsGXOfheldafcPQHV_eegp_Z-MQ=s512",
+      "packages": [
+        {
+          "name": "86 Diamonds",
+          "basePrice": "1.50"
+        },
+        {
+          "name": "172 Diamonds",
+          "basePrice": "3.00"
+        },
+        {
+          "name": "257 Diamonds",
+          "basePrice": "4.40"
+        },
+        {
+          "name": "344 Diamonds",
+          "basePrice": "5.80"
+        },
+        {
+          "name": "514 Diamonds",
+          "basePrice": "8.70"
+        },
+        {
+          "name": "706 Diamonds",
+          "basePrice": "11.90"
+        },
+        {
+          "name": "Weekly Diamond Pass",
+          "basePrice": "1.80"
+        },
+        {
+          "name": "Twilight Pass",
+          "basePrice": "9.50"
+        }
+      ]
+    },
+    {
+      "slug": "free-fire",
+      "name": "Free Fire",
+      "category": "MOBILE",
+      "inputPreset": "PLAYER_ID",
+      "popular": true,
+      "sortOrder": 1,
+      "currencyName": "Diamonds",
+      "tagline": "Diamonds, Membership",
+      "aliases": [
+        "ff",
+        "freefire"
+      ],
+      "imageUrl": "https://play-lh.googleusercontent.com/hnnIRd5AAf7T2gWzwki00aA9aWMX9JUbr8N42WjGqSVEq36Ey5_T0GCvyekeBkn_rSknR3vXvF4zTkZh4j-KRw=s512",
+      "packages": [
+        {
+          "name": "100 Diamonds",
+          "basePrice": "1.00"
+        },
+        {
+          "name": "310 Diamonds",
+          "basePrice": "3.00"
+        },
+        {
+          "name": "520 Diamonds",
+          "basePrice": "5.00"
+        },
+        {
+          "name": "1060 Diamonds",
+          "basePrice": "10.00"
+        },
+        {
+          "name": "2180 Diamonds",
+          "basePrice": "20.00"
+        },
+        {
+          "name": "Weekly Membership",
+          "basePrice": "1.90"
+        },
+        {
+          "name": "Monthly Membership",
+          "basePrice": "8.50"
+        }
+      ]
+    },
+    {
+      "slug": "pubg",
+      "name": "PUBG Mobile",
+      "category": "MOBILE",
+      "inputPreset": "PLAYER_ID",
+      "popular": true,
+      "sortOrder": 2,
+      "currencyName": "UC",
+      "tagline": "UC",
+      "aliases": [
+        "pubg",
+        "pubgm",
+        "uc"
+      ],
+      "imageUrl": "https://play-lh.googleusercontent.com/Se7jR6A5R0Mk9ClaIguf46yi2K3k32JsqKb3gAtrktIh3JwnFfxrQRmG9GLvdMpbxbMrReUOxzDkStxGxNo-5Q=s512",
+      "packages": [
+        {
+          "name": "60 UC",
+          "basePrice": "1.00"
+        },
+        {
+          "name": "325 UC",
+          "basePrice": "4.90"
+        },
+        {
+          "name": "660 UC",
+          "basePrice": "9.80"
+        },
+        {
+          "name": "1800 UC",
+          "basePrice": "24.50"
+        },
+        {
+          "name": "3850 UC",
+          "basePrice": "49.00"
+        }
+      ]
+    },
+    {
+      "slug": "genshin",
+      "name": "Genshin Impact",
+      "category": "MOBILE",
+      "inputPreset": "UID_SERVER",
+      "popular": true,
+      "sortOrder": 3,
+      "currencyName": "Genesis Crystals",
+      "tagline": "Genesis Crystals, Welkin",
+      "aliases": [
+        "genshin",
+        "gi"
+      ],
+      "imageUrl": "https://play-lh.googleusercontent.com/YQqyKaXX-63krqsfIzUEJWUWLINxcb5tbS6QVySdxbS7eZV7YB2dUjUvX27xA0TIGtfxQ5v-tQjwlT5tTB-O=s512",
+      "packages": [
+        {
+          "name": "Blessing of the Welkin Moon",
+          "basePrice": "4.90"
+        },
+        {
+          "name": "60 Genesis Crystals",
+          "basePrice": "0.99"
+        },
+        {
+          "name": "330 Genesis Crystals",
+          "basePrice": "4.90"
+        },
+        {
+          "name": "1090 Genesis Crystals",
+          "basePrice": "14.90"
+        },
+        {
+          "name": "2240 Genesis Crystals",
+          "basePrice": "29.90"
+        }
+      ]
+    },
+    {
+      "slug": "codm",
+      "name": "Call of Duty: Mobile",
+      "category": "MOBILE",
+      "inputPreset": "PLAYER_ID",
+      "popular": true,
+      "sortOrder": 4,
+      "currencyName": "CP",
+      "tagline": "CP",
+      "aliases": [
+        "codm",
+        "cod"
+      ],
+      "imageUrl": "https://play-lh.googleusercontent.com/cKXlbU72_2wSXdjcD_zPWED3EVaaOQVqqHgiA9JoRQMprYen49arNUMTngcRc9UWLnv-ANT9gyQBDQpvAn61lg=s512",
+      "packages": [
+        {
+          "name": "80 CP",
+          "basePrice": "0.99"
+        },
+        {
+          "name": "420 CP",
+          "basePrice": "4.90"
+        },
+        {
+          "name": "880 CP",
+          "basePrice": "9.80"
+        },
+        {
+          "name": "2400 CP",
+          "basePrice": "24.50"
+        }
+      ]
+    },
+    {
+      "slug": "hok",
+      "name": "Honor of Kings",
+      "category": "MOBILE",
+      "inputPreset": "PLAYER_ID",
+      "popular": true,
+      "sortOrder": 5,
+      "currencyName": "Tokens",
+      "tagline": "Tokens",
+      "aliases": [
+        "hok",
+        "honor of kings"
+      ],
+      "imageUrl": "https://play-lh.googleusercontent.com/hEm5NVeEv7UfFJaK8GZdfWe7p3DB_VvYx57qIEHbR0tMV_NToziH0Vbgd6CxLiWF-iURpAe-jsC_UGUDt0diPQ=s512",
+      "packages": [
+        {
+          "name": "80 Tokens",
+          "basePrice": "0.99"
+        },
+        {
+          "name": "240 Tokens",
+          "basePrice": "2.90"
+        },
+        {
+          "name": "400 Tokens",
+          "basePrice": "4.90"
+        },
+        {
+          "name": "800 Tokens",
+          "basePrice": "9.80"
+        }
+      ]
+    },
+    {
+      "slug": "valorant",
+      "name": "Valorant",
+      "category": "PC",
+      "inputPreset": "RIOT_ID",
+      "popular": true,
+      "sortOrder": 6,
+      "currencyName": "VP",
+      "tagline": "VP",
+      "aliases": [
+        "valo",
+        "valorant",
+        "vp"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fc/Valorant_logo_-_pink_color_version.svg",
+      "packages": [
+        {
+          "name": "475 VP",
+          "basePrice": "4.90"
+        },
+        {
+          "name": "1000 VP",
+          "basePrice": "9.90"
+        },
+        {
+          "name": "2050 VP",
+          "basePrice": "19.90"
+        }
+      ]
+    },
+    {
+      "slug": "roblox",
+      "name": "Roblox Gift Card",
+      "category": "VOUCHER",
+      "inputPreset": "NONE",
+      "popular": true,
+      "sortOrder": 7,
+      "currencyName": "Robux",
+      "tagline": "Robux card",
+      "aliases": [
+        "roblox",
+        "robux"
+      ],
+      "imageUrl": "https://play-lh.googleusercontent.com/QqZj22aXblAyYDxLQw-Gg0ycW0QkKhrDnwqgERZU9BMRXZnMlgXfq-94sikG5mEpt_I0lzZxcUzfLblmQgwYzUE=s512",
+      "packages": [
+        {
+          "name": "400 Robux card",
+          "basePrice": "4.99"
+        },
+        {
+          "name": "800 Robux card",
+          "basePrice": "9.99"
+        },
+        {
+          "name": "1700 Robux card",
+          "basePrice": "19.99"
+        }
+      ]
+    },
+    {
+      "slug": "hsr",
+      "name": "Honkai: Star Rail",
+      "category": "MOBILE",
+      "inputPreset": "UID_SERVER",
+      "popular": false,
+      "sortOrder": 8,
+      "currencyName": "Oneiric Shards",
+      "tagline": "Oneiric Shards, Express Pass",
+      "aliases": [
+        "hsr",
+        "star rail"
+      ],
+      "imageUrl": "https://play-lh.googleusercontent.com/aWrGocSA7hEuk1qAPe7L4T57LvLKrwwH26cK2_LOqxRQMQX7j3uHYojC-EKWgYEV2PdrmE0ahqvvhLhXrAGk6Q=s512",
+      "packages": [
+        {
+          "name": "Express Supply Pass",
+          "basePrice": "4.90"
+        },
+        {
+          "name": "60 Oneiric Shards",
+          "basePrice": "0.99"
+        },
+        {
+          "name": "330 Oneiric Shards",
+          "basePrice": "4.90"
+        },
+        {
+          "name": "1090 Oneiric Shards",
+          "basePrice": "14.90"
+        }
+      ]
+    },
+    {
+      "slug": "zzz",
+      "name": "Zenless Zone Zero",
+      "category": "MOBILE",
+      "inputPreset": "UID_SERVER",
+      "popular": false,
+      "sortOrder": 9,
+      "currencyName": "Monochrome",
+      "tagline": "Monochrome, Inter-Knot",
+      "aliases": [
+        "zzz",
+        "zenless"
+      ],
+      "imageUrl": "https://play-lh.googleusercontent.com/N8j-t_IXvDvqFzN3U_19OJPIyAHHgljwVa7TMyCYpdRXRykalU3HKq9u9oPnzDXEkUOX1yyuX16yuWNDrUC_Uw=s512",
+      "packages": [
+        {
+          "name": "Inter-Knot Membership",
+          "basePrice": "4.90"
+        },
+        {
+          "name": "60 Monochrome",
+          "basePrice": "0.99"
+        },
+        {
+          "name": "330 Monochrome",
+          "basePrice": "4.90"
+        },
+        {
+          "name": "1090 Monochrome",
+          "basePrice": "14.90"
+        }
+      ]
+    },
+    {
+      "slug": "aov",
+      "name": "Arena of Valor",
+      "category": "MOBILE",
+      "inputPreset": "PLAYER_ID",
+      "popular": false,
+      "sortOrder": 10,
+      "currencyName": "Vouchers",
+      "tagline": "Vouchers",
+      "aliases": [
+        "aov",
+        "rov"
+      ],
+      "imageUrl": "https://play-lh.googleusercontent.com/1h6ybDTSF5ihGyJRcFOkRglBaOZ79K77mdsCmS8UZZ1fJTXRJxt4IEOaivOuIQ4D06GKVe92z9Yhg_WvcziCAw=s512",
+      "packages": [
+        {
+          "name": "90 Vouchers",
+          "basePrice": "0.99"
+        },
+        {
+          "name": "230 Vouchers",
+          "basePrice": "2.49"
+        },
+        {
+          "name": "470 Vouchers",
+          "basePrice": "4.90"
+        },
+        {
+          "name": "950 Vouchers",
+          "basePrice": "9.80"
+        }
+      ]
+    },
+    {
+      "slug": "wild-rift",
+      "name": "League of Legends: Wild Rift",
+      "category": "MOBILE",
+      "inputPreset": "RIOT_ID",
+      "popular": false,
+      "sortOrder": 11,
+      "currencyName": "Wild Cores",
+      "tagline": "Wild Cores",
+      "aliases": [
+        "wild rift",
+        "wr",
+        "lol mobile"
+      ],
+      "imageUrl": "https://play-lh.googleusercontent.com/7-kbcpgrCOE1mleJ9g0d61sJeoqKcQRIj4iFvJ8DjPlRIfocOWfOQsXzKWw2I5oHySVdbjR2fvzfCCz1FYQ-RQ=s512",
+      "packages": [
+        {
+          "name": "425 Wild Cores",
+          "basePrice": "4.90"
+        },
+        {
+          "name": "1000 Wild Cores",
+          "basePrice": "10.90"
+        },
+        {
+          "name": "2050 Wild Cores",
+          "basePrice": "21.90"
+        }
+      ]
+    },
+    {
+      "slug": "magic-chess",
+      "name": "Magic Chess: Go Go",
+      "category": "MOBILE",
+      "inputPreset": "PLAYER_ID_ZONE",
+      "popular": false,
+      "sortOrder": 12,
+      "currencyName": "Diamonds",
+      "tagline": "Diamonds",
+      "aliases": [
+        "magic chess",
+        "mcgg"
+      ],
+      "imageUrl": "https://play-lh.googleusercontent.com/zBZFC5bBo8gb9FvOzYuX-DkbYq6Pvu6wE1ZRg-LfAPGNF-8rved7az02rHsStrU_dq-zsmkq6iIyIJzh3iciSg=s512",
+      "packages": [
+        {
+          "name": "50 Diamonds",
+          "basePrice": "0.99"
+        },
+        {
+          "name": "150 Diamonds",
+          "basePrice": "2.90"
+        },
+        {
+          "name": "250 Diamonds",
+          "basePrice": "4.70"
+        }
+      ]
+    },
+    {
+      "slug": "blood-strike",
+      "name": "Blood Strike",
+      "category": "MOBILE",
+      "inputPreset": "PLAYER_ID",
+      "popular": false,
+      "sortOrder": 13,
+      "currencyName": "Gold",
+      "tagline": "Gold",
+      "aliases": [
+        "blood strike",
+        "bs"
+      ],
+      "imageUrl": "https://play-lh.googleusercontent.com/pcsb/AEecphabVQajrH-RKz1DCtRd4rZownWjm8YlUejU-BzsuI8sk2fLUBnynMSCM7qxwwUMusLKmt6jyAbq9DMw3nKbb5Ypb0IjExM=s512",
+      "packages": [
+        {
+          "name": "100 Gold",
+          "basePrice": "0.99"
+        },
+        {
+          "name": "500 Gold",
+          "basePrice": "4.90"
+        },
+        {
+          "name": "1000 Gold",
+          "basePrice": "9.80"
+        }
+      ]
+    },
+    {
+      "slug": "delta-force",
+      "name": "Delta Force",
+      "category": "PC",
+      "inputPreset": "PLAYER_ID",
+      "popular": false,
+      "sortOrder": 14,
+      "currencyName": "Coins",
+      "tagline": "Coins",
+      "aliases": [
+        "delta force",
+        "df"
+      ],
+      "imageUrl": "https://play-lh.googleusercontent.com/7k3okyUB23lQ2SxeonOmMhrVZqV6oTdCIvY3xNVNoEAeUn7GfCB7Wd9yFNdi3xXL0Op_Hg1GF6K0lUf0-cUm=s512",
+      "packages": [
+        {
+          "name": "60 Coins",
+          "basePrice": "0.99"
+        },
+        {
+          "name": "320 Coins",
+          "basePrice": "4.90"
+        },
+        {
+          "name": "1000 Coins",
+          "basePrice": "14.50"
+        }
+      ]
+    },
+    {
+      "slug": "steam",
+      "name": "Steam Wallet",
+      "category": "VOUCHER",
+      "inputPreset": "NONE",
+      "popular": false,
+      "sortOrder": 15,
+      "currencyName": null,
+      "tagline": "Wallet code",
+      "aliases": [
+        "steam"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/8/83/Steam_icon_logo.svg",
+      "packages": [
+        {
+          "name": "$5 card",
+          "basePrice": "5.40"
+        },
+        {
+          "name": "$10 card",
+          "basePrice": "10.70"
+        },
+        {
+          "name": "$20 card",
+          "basePrice": "21.20"
+        }
+      ]
+    },
+    {
+      "slug": "google-play",
+      "name": "Google Play Gift Card",
+      "category": "VOUCHER",
+      "inputPreset": "NONE",
+      "popular": false,
+      "sortOrder": 16,
+      "currencyName": null,
+      "tagline": "Gift card",
+      "aliases": [
+        "google play",
+        "gplay",
+        "play store"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_Play_2022_icon.svg",
+      "packages": [
+        {
+          "name": "$5 card",
+          "basePrice": "5.30"
+        },
+        {
+          "name": "$10 card",
+          "basePrice": "10.60"
+        },
+        {
+          "name": "$25 card",
+          "basePrice": "26.20"
+        }
+      ]
+    },
+    {
+      "slug": "psn",
+      "name": "PlayStation Store",
+      "category": "VOUCHER",
+      "inputPreset": "NONE",
+      "popular": false,
+      "sortOrder": 17,
+      "currencyName": null,
+      "tagline": "Gift card",
+      "aliases": [
+        "psn",
+        "playstation"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/0/00/PlayStation_logo.svg",
+      "packages": [
+        {
+          "name": "$10 card",
+          "basePrice": "10.80"
+        },
+        {
+          "name": "$20 card",
+          "basePrice": "21.40"
+        }
+      ]
+    }
+  ],
+  "banners": [
+    {
+      "title": "Recharge MLBB this week and get bonus diamonds",
+      "subtitle": "Instant delivery. Pay with any KHQR banking app.",
+      "imageUrl": "https://play-lh.googleusercontent.com/jKij5-9I3XoW_aZlwzkihVGg2Slsd9-6MYspGjZbcirFddDL2_ef-qwTlzJewoU-lrWTZh2mMVcqislmXX8zuoY=w1280-h720",
+      "linkUrl": "/game/mlbb",
+      "buttonText": "Recharge now",
+      "sortOrder": 0,
+      "active": true,
+      "imageSource": "https://play.google.com/store/apps/details?id=com.mobile.legends"
+    },
+    {
+      "title": "Free Fire weekly membership",
+      "subtitle": "Daily diamonds for 7 days.",
+      "imageUrl": "https://play-lh.googleusercontent.com/PZBGu0NyGFZ8pP5aGSU3vGVE_XBCaaXTYuuefLLdw6WX5Uq57LjP9tqWoOkSDXhAFSMchV7YIRb6WJGGBqBzHZA=w1280-h720",
+      "linkUrl": "/game/free-fire",
+      "buttonText": "Top up",
+      "sortOrder": 1,
+      "active": true,
+      "imageSource": "https://play.google.com/store/apps/details?id=com.dts.freefireth"
+    },
+    {
+      "title": "Roblox gift cards delivered in seconds",
+      "subtitle": "Also Steam, Google Play and PlayStation cards.",
+      "imageUrl": "https://play-lh.googleusercontent.com/HElFiWYK50y1a-GzJGeFDhPEXm66Tw3-udajDPzE8J-DfSaoZJowxc6G8PmVRa2mBh5rgXPE71uZ03lVLQq0Lg=w1280-h720",
+      "linkUrl": "/?tab=vouchers",
+      "buttonText": "Browse cards",
+      "sortOrder": 2,
+      "active": true,
+      "imageSource": "https://play.google.com/store/apps/details?id=com.roblox.client"
+    }
+  ]
+}

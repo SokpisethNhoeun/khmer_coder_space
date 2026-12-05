@@ -1,0 +1,58 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: shop
+      POSTGRES_DB: shop
+    ports: ["5433:5432"]  # host 5433 (5432 often taken by other projects)
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shop -d shop"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # one-shot: installs Linux node_modules inside Docker + prisma generate
+  deps:
+    profiles: ["app"]
+    build: { context: ., dockerfile: Dockerfile.dev }
+    command: sh -c "npm install && npm exec -w @shop/db -- prisma generate"
+    volumes: &appvols
+      - .:/app
+      - node_modules:/app/node_modules
+      - /app/apps/web/node_modules
+      - /app/apps/web/.next
+      - /app/apps/worker/node_modules
+
+  web:
+    profiles: ["app"]
+    build: { context: ., dockerfile: Dockerfile.dev }
+    command: npm run dev -w web -- -H 0.0.0.0 -p 3000
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://shop:shop@postgres:5432/shop
+      WATCHPACK_POLLING: "true"
+    ports: ["3000:3000"]
+    volumes: *appvols
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      deps: { condition: service_completed_successfully }
+
+  worker:
+    profiles: ["app"]
+    build: { context: ., dockerfile: Dockerfile.dev }
+    command: npm run dev -w worker
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://shop:shop@postgres:5432/shop
+    volumes: *appvols
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      deps: { condition: service_completed_successfully }
+
+volumes:
+  pgdata:
+  node_modules:

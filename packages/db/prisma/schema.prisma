@@ -1,0 +1,390 @@
+generator client {
+  provider = "prisma-client"           // Prisma 7 generator
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"              // Prisma 7: URL lives in prisma.config.ts, not here
+}
+
+// Spec §3 enums (expanded to one value per line — Prisma does not accept single-line enums)
+enum Role {
+  ADMIN
+  RESELLER
+}
+
+enum StoreStatus {
+  PENDING_PAYMENT
+  ACTIVE
+  SUSPENDED
+  CLOSING
+  CLOSED
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  PROCESSING
+  DELIVERED
+  FAILED
+  REFUNDED
+  EXPIRED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  EXPIRED
+}
+
+enum PaymentPurpose {
+  ORDER
+  RESELLER_DEPOSIT
+}
+
+enum LedgerType {
+  DEPOSIT
+  PROFIT
+  WITHDRAWAL
+  WITHDRAWAL_REVERSAL
+  DEPOSIT_REFUND
+  DEPOSIT_REFUND_REVERSAL
+  ADJUSTMENT
+}
+
+enum WalletAccount {
+  DEPOSIT
+  EARNINGS
+}
+
+enum WithdrawalStatus {
+  PENDING
+  PAID
+  REJECTED
+}
+
+enum ActorType {
+  CUSTOMER
+  ADMIN
+  RESELLER
+}
+
+enum ActionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  EXPIRED
+  EXECUTED
+  FAILED
+}
+
+enum NotifyTarget {
+  ADMIN
+  STORE_OWNER
+  CUSTOMER
+}
+
+enum LinkPurpose {
+  SSO_LOGIN
+}
+
+enum OtpPurpose {
+  CUSTOMER_SIGNUP
+  RESELLER_SIGNUP
+  PASSWORD_RESET
+}
+
+enum GameCategory {
+  MOBILE
+  PC
+  VOUCHER
+}
+
+// see §4.10
+enum InputPreset {
+  PLAYER_ID
+  PLAYER_ID_ZONE
+  UID_SERVER
+  RIOT_ID
+  NONE
+}
+
+model User {
+  id            String       @id @default(cuid())
+  email         String       @unique
+  passwordHash  String?
+  name          String
+  phone         String?
+  role          Role
+  googleSub     String?      @unique
+  emailVerifiedAt DateTime?
+  store         Store?
+  createdAt     DateTime     @default(now())
+}
+
+model LinkToken {             // one-time SSO tokens: Google login → back to the right store (§4.11)
+  token      String        @id                   // random 32-byte hex
+  purpose    LinkPurpose
+  storeId    String
+  customerId String
+  expiresAt  DateTime                            // 60 s
+  usedAt     DateTime?
+  createdAt  DateTime      @default(now())
+}
+
+model Store {
+  id             String              @id @default(cuid())
+  slug           String              @unique         // "main" for admin store
+  name           String
+  isMain         Boolean             @default(false)
+  status         StoreStatus         @default(PENDING_PAYMENT)
+  ownerId        String?             @unique
+  owner          User?               @relation(fields: [ownerId], references: [id])
+  logoUrl        String?
+  primaryColor   String              @default("#2563eb")
+  welcomeText    String?
+  contactTelegram String?                              // footer: Telegram / WhatsApp number or link (§4.12)
+  contactPhone    String?                              // footer: phone number (§4.12)
+  notifyEachSale Boolean             @default(true)  // email the reseller on every delivered sale (§7)
+  wallet         Wallet?
+  prices         StoreProductPrice[]
+  customers      Customer[]
+  orders         Order[]
+  payments       Payment[]
+  withdrawals    Withdrawal[]
+  banners        Banner[]
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+}
+
+model Game {
+  id             String    @id @default(cuid())
+  slug           String    @unique
+  name           String
+  imageUrl       String?
+  category       GameCategory @default(MOBILE)
+  inputPreset    InputPreset  @default(PLAYER_ID)
+  aliases        String[]                          // search + AI fast path: ["ml","mlbb","mobile legend"]
+  popular        Boolean      @default(false)
+  currencyName   String?                           // "Diamonds", "UC", "Genesis Crystals"…
+  tagline        String?                           // short line under the game tile: "Diamonds, Weekly Pass"
+  active         Boolean   @default(true)
+  sortOrder      Int       @default(0)
+  products       Product[]
+}
+
+model Product {
+  id         String              @id @default(cuid())
+  gameId     String
+  game       Game                @relation(fields: [gameId], references: [id])
+  name       String                                   // "86 Diamonds"
+  basePrice  Decimal             @db.Decimal(10, 2)
+  active     Boolean             @default(true)
+  sortOrder  Int                 @default(0)
+  prices     StoreProductPrice[]
+  orders     Order[]
+}
+
+model StoreProductPrice {
+  storeId   String
+  productId String
+  price     Decimal @db.Decimal(10, 2)
+  store     Store   @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  @@id([storeId, productId])
+}
+
+model Customer {
+  id               String   @id @default(cuid())
+  storeId          String
+  store            Store    @relation(fields: [storeId], references: [id])
+  name             String?
+  email            String?
+  passwordHash     String?
+  emailVerifiedAt  DateTime?
+  googleSub        String?
+  avatarUrl        String?
+  savedIds         Json     @default("{}")         // { [gameSlug]: { playerId?, zoneId?, server? } }
+  orders           Order[]
+  createdAt        DateTime @default(now())
+  @@unique([storeId, email])
+  @@unique([storeId, googleSub])
+}
+
+model EmailOtp {              // §4.11 — signup / password-reset codes
+  id         String     @id @default(cuid())
+  email      String
+  purpose    OtpPurpose
+  storeId    String?                            // customer signups are per store
+  codeHash   String                             // sha256(code + JWT_SECRET), never the code
+  payload    Json?                              // pending signup data (name, passwordHash, …) until verified
+  attempts   Int        @default(0)
+  resendCount Int       @default(0)               // resends of THIS code request (each resend = a new code on the same row)
+  lastSentAt DateTime   @default(now())           // 60 s resend cooldown; hourly limit = Σ(1 + resendCount) of rows for the email with lastSentAt > now - 1h
+  expiresAt  DateTime                           // 10 min
+  consumedAt DateTime?
+  createdAt  DateTime   @default(now())
+  @@index([email, purpose, createdAt])
+}
+
+model Order {
+  id           String      @id @default(cuid())
+  code         String      @unique                    // "ORD-7K3P9Q"
+  storeId      String
+  store        Store       @relation(fields: [storeId], references: [id])
+  customerId   String
+  customer     Customer    @relation(fields: [customerId], references: [id])
+  productId    String
+  product      Product     @relation(fields: [productId], references: [id])
+  productName  String                                  // snapshot "MLBB · 86 Diamonds"
+  playerId     String?                              // Player ID / UID / Riot ID (null for vouchers)
+  zoneId       String?
+  server       String?                              // UID_SERVER games
+  deliveryCode String?                              // vouchers: code shown after delivery (demo: fake)
+  sellPrice    Decimal     @db.Decimal(10, 2)
+  basePrice    Decimal     @db.Decimal(10, 2)
+  profit       Decimal     @db.Decimal(10, 2)          // sellPrice - basePrice (0 for main store)
+  status       OrderStatus @default(PENDING_PAYMENT)
+  failReason   String?
+  paidAt       DateTime?
+  deliveredAt  DateTime?
+  payment      Payment?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  @@index([storeId, status])
+}
+
+model Payment {
+  id        String         @id @default(cuid())
+  token     String         @unique                   // random 32-byte hex, used in pay URL
+  purpose   PaymentPurpose
+  amount    Decimal        @db.Decimal(10, 2)
+  currency  String         @default("USD")
+  status    PaymentStatus  @default(PENDING)
+  storeId   String
+  store     Store          @relation(fields: [storeId], references: [id])
+  orderId   String?        @unique
+  order     Order?         @relation(fields: [orderId], references: [id])
+  expiresAt DateTime
+  paidAt    DateTime?
+  createdAt DateTime       @default(now())
+}
+
+model Wallet {
+  id       String        @id @default(cuid())
+  storeId  String        @unique
+  store    Store         @relation(fields: [storeId], references: [id])
+  depositBalance  Decimal   @default(0) @db.Decimal(12, 2)   // "Wallet": the $5 signup deposit
+  earningsBalance Decimal   @default(0) @db.Decimal(12, 2)   // "Earnings": profit, withdrawable
+  ledger   LedgerEntry[]
+}
+
+model LedgerEntry {
+  id        String     @id @default(cuid())
+  walletId  String
+  wallet    Wallet     @relation(fields: [walletId], references: [id])
+  type      LedgerType
+  account   WalletAccount                              // which balance this entry changes
+  amount    Decimal    @db.Decimal(12, 2)              // signed: +credit / -debit
+  refId     String?                                    // orderId / paymentId / withdrawalId
+  note      String?
+  createdAt DateTime   @default(now())
+  @@unique([type, refId])                              // idempotency: one PROFIT per order etc.
+}
+
+model Withdrawal {
+  id          String           @id @default(cuid())
+  storeId     String
+  store       Store            @relation(fields: [storeId], references: [id])
+  source      WalletAccount    @default(EARNINGS)      // EARNINGS = normal withdrawal, DEPOSIT = $5 refund on store close
+  amount      Decimal          @db.Decimal(12, 2)
+  method      String                                   // "ABA", "ACLEDA", "KHQR"...
+  accountInfo String                                   // account name + number / KHQR string
+  status      WithdrawalStatus @default(PENDING)
+  adminNote   String?
+  createdAt   DateTime         @default(now())
+  processedAt DateTime?
+}
+
+model Notification {          // EMAIL outbox, sent by the worker (§7)
+  id             String       @id @default(cuid())
+  target         NotifyTarget
+  storeId        String?
+  toEmail        String                                // resolved at enqueue time
+  fromName       String                                // shop name, or reseller store name (white-label)
+  type           String                                // see §7 email table
+  subject        String
+  text           String                                // plain-text body
+  html           String?                               // simple HTML body
+  payload        Json?
+  sentAt         DateTime?
+  attempts       Int          @default(0)
+  createdAt      DateTime     @default(now())
+  @@index([sentAt])
+}
+
+model PendingAction {         // AI write actions waiting for human approval
+  id         String       @id @default(cuid())
+  actorType  ActorType
+  actorId    String
+  storeId    String?
+  tool       String
+  args       Json
+  summary    String
+  status     ActionStatus @default(PENDING)
+  result     Json?
+  expiresAt  DateTime
+  createdAt  DateTime     @default(now())
+  decidedAt  DateTime?
+}
+
+model AiConversation {
+  id         String    @id @default(cuid())
+  actorType  ActorType
+  actorId    String
+  storeId    String?
+  messages   Json      @default("[]")                  // last 20 {role, content}
+  updatedAt  DateTime  @updatedAt
+  @@unique([actorType, actorId])
+}
+
+model AiLog {
+  id         String    @id @default(cuid())
+  actorType  ActorType
+  actorId    String
+  storeId    String?
+  input      String
+  toolCalls  Json
+  output     String
+  source     String?                                 // "fastpath" | "model" | "fallback"
+  errorCode  String?                                 // provider/timeout error code (never the key)
+  flagged    Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+  @@index([actorType, actorId, createdAt])
+}
+
+model Banner {               // promo slider per store (§4.12). Main store = admin; reseller stores = owner.
+  id         String   @id @default(cuid())
+  storeId    String
+  store      Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  title      String
+  subtitle   String?
+  imageUrl   String                                  // absolute https URL or /path under apps/web/public
+  linkUrl    String?                                 // local path only, e.g. /game/mlbb
+  buttonText String?
+  sortOrder  Int      @default(0)
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  @@index([storeId, active, sortOrder])
+}
+
+model Settings {
+  id                   Int     @id @default(1)
+  shopName             String  @default("TopUp KH")
+  merchantName         String  @default("TopUp KH Co., Ltd")
+  defaultMarkupPercent Int     @default(10)
+  maxMarkupPercent     Int     @default(50)
+  resellerDeposit      Decimal @default(5) @db.Decimal(10, 2)
+  minWithdrawal        Decimal @default(5) @db.Decimal(10, 2)
+}
