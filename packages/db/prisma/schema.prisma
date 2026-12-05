@@ -107,6 +107,7 @@ enum InputPreset {
   PLAYER_ID_ZONE
   UID_SERVER
   RIOT_ID
+  PLAYER_TAG
   NONE
 }
 
@@ -238,7 +239,7 @@ model Order {
   productId    String
   product      Product     @relation(fields: [productId], references: [id])
   productName  String                                  // snapshot "MLBB · 86 Diamonds"
-  playerId     String?                              // Player ID / UID / Riot ID (null for vouchers)
+  playerId     String?                              // Player ID / UID / Riot ID / Player Tag (null for vouchers)
   zoneId       String?
   server       String?                              // UID_SERVER games
   deliveryCode String?                              // vouchers: code shown after delivery (demo: fake)

@@ -19,7 +19,7 @@ export const LEDGER_TYPES = [
 export const WALLET_ACCOUNTS = ["DEPOSIT", "EARNINGS"] as const;
 export const WITHDRAWAL_STATUSES = ["PENDING", "PAID", "REJECTED"] as const;
 export const GAME_CATEGORIES = ["MOBILE", "PC", "VOUCHER"] as const;
-export const INPUT_PRESETS = ["PLAYER_ID", "PLAYER_ID_ZONE", "UID_SERVER", "RIOT_ID", "NONE"] as const;
+export const INPUT_PRESETS = ["PLAYER_ID", "PLAYER_ID_ZONE", "UID_SERVER", "RIOT_ID", "PLAYER_TAG", "NONE"] as const;
 export const WITHDRAWAL_METHODS = ["ABA", "ACLEDA", "Wing", "KHQR"] as const;
 
 export type RoleName = (typeof ROLES)[number];

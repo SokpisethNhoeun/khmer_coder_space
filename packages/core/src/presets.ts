@@ -69,6 +69,13 @@ export const PRESETS: Record<InputPresetName, PresetDef> = {
       .transform((v): PlayerInput => ({ playerId: v.playerId })),
     format: (v) => v.playerId ?? "",
   },
+  PLAYER_TAG: {
+    fields: [{ key: "playerId", label: "Player Tag", type: "text", placeholder: "#2PP9QYL8V" }],
+    schema: z
+      .object({ playerId: t(13).regex(/^#?[0289PYLQGRJCUV]{3,12}$/i, "Player Tag must look like #2PP9QYL8V") })
+      .transform((v): PlayerInput => ({ playerId: `#${v.playerId.replace(/^#/, "").toUpperCase()}` })),
+    format: (v) => v.playerId ?? "",
+  },
   NONE: {
     fields: [],
     schema: z.object({}).transform((): PlayerInput => ({})),

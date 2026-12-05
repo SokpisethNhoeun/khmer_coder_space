@@ -98,6 +98,7 @@ const KHMER = ["សុខា ចាន់", "ដារ៉ា គឹម", "ពិ
 const RIOT = ["KhmerAce", "AngkorSniper", "PPNightOwl", "MekongWolf", "TonleSap", "LotusBlade", "NagaKing", "RiceFieldPro"];
 const FAIL_REASONS = ["Invalid player ID", "Player ID not found in this region", "Supplier timeout - please contact support"];
 const UID_SERVERS = ["Asia", "America", "Europe", "TW/HK/MO"] as const;
+const TAG_CHARS = [..."0289PYLQGRJCUV"];
 const GAME_WEIGHT: Record<string, number> = { mlbb: 10, "free-fire": 7, pubg: 5, genshin: 3, codm: 2, hok: 2, valorant: 2, roblox: 2, "magic-chess": 2, hsr: 1, zzz: 1, aov: 1, "wild-rift": 1, "blood-strike": 1, "delta-force": 1, steam: 1, "google-play": 1, psn: 1 };
 
 /** Cambodia evening-heavy time `daysAgo` days back (UTC+7). */
@@ -183,6 +184,7 @@ export async function seedDemoData(prisma: PrismaClient, demoPassword: string): 
     else if (preset === "PLAYER_ID_ZONE") p = { playerId: digits(int(8, 9)), zoneId: digits(4) };
     else if (preset === "UID_SERVER") p = { playerId: String(int(6, 9)) + digits(8).slice(0, 8), server: pick(UID_SERVERS) };
     else if (preset === "RIOT_ID") p = { playerId: `${pick(RIOT)}#${pick(["SEA1", "KH01", "SEA", "PP7"])}` };
+    else if (preset === "PLAYER_TAG") p = { playerId: "#" + Array.from({ length: int(8, 9) }, () => pick(TAG_CHARS)).join("") };
     c.players.set(slug, p);
     if (preset !== "NONE" && rand() < 0.5) c.savedIds[slug] = p;
     return p;

@@ -11,6 +11,7 @@ export const PRESET_LABELS: Record<InputPresetName, string> = {
   PLAYER_ID_ZONE: 'Player ID + Zone',
   UID_SERVER: 'UID + Server',
   RIOT_ID: 'Riot ID',
+  PLAYER_TAG: 'Player Tag',
   NONE: 'None (voucher)'
 };
 

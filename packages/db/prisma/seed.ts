@@ -28,7 +28,7 @@ const Catalog = z.object({
         slug: z.string().regex(/^[a-z0-9-]{2,40}$/),
         name: z.string().min(1),
         category: z.enum(["MOBILE", "PC", "VOUCHER"]),
-        inputPreset: z.enum(["PLAYER_ID", "PLAYER_ID_ZONE", "UID_SERVER", "RIOT_ID", "NONE"]),
+        inputPreset: z.enum(["PLAYER_ID", "PLAYER_ID_ZONE", "UID_SERVER", "RIOT_ID", "PLAYER_TAG", "NONE"]),
         popular: z.boolean(),
         sortOrder: z.number().int().min(0),
         currencyName: z.string().nullable(),

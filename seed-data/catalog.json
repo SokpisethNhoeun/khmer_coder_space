@@ -4,12 +4,13 @@
   "notes": [
     "Demo prices, not real. basePrice is a decimal string (2 dp).",
     "imageUrl values are absolute https URLs (hotlinked). Admin can change any of them later in /admin.",
-    "Game icons and banner images come from the official Google Play listings (play-lh.googleusercontent.com; icons sized =s512, banners =w1280-h720) or Wikimedia Commons logos (Valorant, Steam, Google Play, PlayStation).",
+    "Game icons and banner images come from the official Google Play listings (play-lh.googleusercontent.com; icons sized =s512, banners =w1280-h720) or Wikimedia Commons logos (Valorant, League of Legends, Steam, Google Play, PlayStation, Apple).",
     "All game names, icons and screenshots are trademarks/property of their owners. Local demo only; for a public store use artwork you have rights to (e.g. publisher reseller kits).",
     "Google may rotate store image URLs; if one breaks, set a new imageUrl in /admin.",
     "next.config images.remotePatterns must allow play-lh.googleusercontent.com and upload.wikimedia.org (or render with a plain <img>).",
     "If an image fails to load, the UI falls back to the neutral initials tile.",
-    "tagline is the short line shown under the game tile (e.g. 'Diamonds, Weekly Pass')."
+    "tagline is the short line shown under the game tile (e.g. 'Diamonds, Weekly Pass').",
+    "Supercell games (Clash of Clans, Clash Royale, Brawl Stars, Hay Day) use the PLAYER_TAG preset (e.g. #2PP9QYL8V)."
   ],
   "games": [
     {
@@ -664,6 +665,556 @@
         {
           "name": "$20 card",
           "basePrice": "21.40"
+        }
+      ]
+    },
+    {
+      "slug": "clash-of-clans",
+      "name": "Clash of Clans",
+      "category": "MOBILE",
+      "inputPreset": "PLAYER_TAG",
+      "popular": true,
+      "sortOrder": 18,
+      "currencyName": "Gems",
+      "tagline": "Gems, Gold Pass",
+      "aliases": [
+        "coc",
+        "cc",
+        "clash of clans",
+        "clash"
+      ],
+      "imageUrl": "https://play-lh.googleusercontent.com/gX_sXesdzLc9C4tancLSiJKZom_gLi7Uc5cMfaC-zaY0gvFbXV_DTRZFNqlVx6USMWkqglYgr-k0NeaUq5zE=s512",
+      "packages": [
+        {
+          "name": "80 Gems",
+          "basePrice": "0.99"
+        },
+        {
+          "name": "500 Gems",
+          "basePrice": "4.90"
+        },
+        {
+          "name": "1200 Gems",
+          "basePrice": "9.80"
+        },
+        {
+          "name": "2500 Gems",
+          "basePrice": "19.50"
+        },
+        {
+          "name": "6500 Gems",
+          "basePrice": "49.00"
+        },
+        {
+          "name": "Gold Pass",
+          "basePrice": "6.90"
+        }
+      ]
+    },
+    {
+      "slug": "hay-day",
+      "name": "Hay Day",
+      "category": "MOBILE",
+      "inputPreset": "PLAYER_TAG",
+      "popular": false,
+      "sortOrder": 19,
+      "currencyName": "Diamonds",
+      "tagline": "Diamonds, Farm Pass",
+      "aliases": [
+        "hay day",
+        "hayday",
+        "hd"
+      ],
+      "imageUrl": "https://play-lh.googleusercontent.com/f_ANUktbqGVjj9DNAzZ7ZOAV2JjZfb72BbGhd1ooXdIIki9zeInSwK6RRfaRpX8cdzm9BGfWTMEa1CHJ80XxCw=s512",
+      "packages": [
+        {
+          "name": "50 Diamonds",
+          "basePrice": "0.99"
+        },
+        {
+          "name": "260 Diamonds",
+          "basePrice": "4.90"
+        },
+        {
+          "name": "550 Diamonds",
+          "basePrice": "9.80"
+        },
+        {
+          "name": "1200 Diamonds",
+          "basePrice": "19.50"
+        },
+        {
+          "name": "Farm Pass",
+          "basePrice": "6.90"
+        }
+      ]
+    },
+    {
+      "slug": "ak2",
+      "name": "Attack Online 2 (AK2)",
+      "category": "PC",
+      "inputPreset": "PLAYER_ID",
+      "popular": true,
+      "sortOrder": 20,
+      "currencyName": "Sabay Coin",
+      "tagline": "Sabay Coin",
+      "aliases": [
+        "ak2",
+        "ak",
+        "attack online",
+        "attack online 2"
+      ],
+      "imageUrl": null,
+      "packages": [
+        {
+          "name": "$1 Sabay Coin",
+          "basePrice": "1.05"
+        },
+        {
+          "name": "$5 Sabay Coin",
+          "basePrice": "5.20"
+        },
+        {
+          "name": "$10 Sabay Coin",
+          "basePrice": "10.30"
+        },
+        {
+          "name": "$20 Sabay Coin",
+          "basePrice": "20.50"
+        }
+      ]
+    },
+    {
+      "slug": "clash-royale",
+      "name": "Clash Royale",
+      "category": "MOBILE",
+      "inputPreset": "PLAYER_TAG",
+      "popular": false,
+      "sortOrder": 21,
+      "currencyName": "Gems",
+      "tagline": "Gems, Pass Royale",
+      "aliases": [
+        "cr",
+        "clash royale"
+      ],
+      "imageUrl": "https://play-lh.googleusercontent.com/z0rspJKftanEI7MA4WOdypbaaHfeKy4UjoawRGKf4Ys3v6LrrcleZWOfms7XK-J33Oqyfm3DlFd4Z_eKWafVFg=s512",
+      "packages": [
+        {
+          "name": "80 Gems",
+          "basePrice": "0.99"
+        },
+        {
+          "name": "500 Gems",
+          "basePrice": "4.90"
+        },
+        {
+          "name": "1200 Gems",
+          "basePrice": "9.80"
+        },
+        {
+          "name": "2500 Gems",
+          "basePrice": "19.50"
+        },
+        {
+          "name": "Pass Royale",
+          "basePrice": "5.90"
+        }
+      ]
+    },
+    {
+      "slug": "brawl-stars",
+      "name": "Brawl Stars",
+      "category": "MOBILE",
+      "inputPreset": "PLAYER_TAG",
+      "popular": true,
+      "sortOrder": 22,
+      "currencyName": "Gems",
+      "tagline": "Gems, Brawl Pass",
+      "aliases": [
+        "brawl stars",
+        "brawlstars",
+        "brawl"
+      ],
+      "imageUrl": "https://play-lh.googleusercontent.com/QNLPDSxg6A4xz5pRQW30Fec-Q9JtyBe_oNIZ84ssgmaX-06nKgoKu9qbwq1ug1jwdqSD17eZ8P_Oz_IshakH5g=s512",
+      "packages": [
+        {
+          "name": "30 Gems",
+          "basePrice": "1.99"
+        },
+        {
+          "name": "80 Gems",
+          "basePrice": "4.90"
+        },
+        {
+          "name": "170 Gems",
+          "basePrice": "9.80"
+        },
+        {
+          "name": "360 Gems",
+          "basePrice": "19.50"
+        },
+        {
+          "name": "950 Gems",
+          "basePrice": "49.00"
+        },
+        {
+          "name": "Brawl Pass",
+          "basePrice": "6.90"
+        }
+      ]
+    },
+    {
+      "slug": "arena-breakout",
+      "name": "Arena Breakout",
+      "category": "MOBILE",
+      "inputPreset": "PLAYER_ID",
+      "popular": false,
+      "sortOrder": 23,
+      "currencyName": "Bonds",
+      "tagline": "Bonds",
+      "aliases": [
+        "arena breakout",
+        "abm",
+        "ab"
+      ],
+      "imageUrl": "https://play-lh.googleusercontent.com/vL-xYJhmXTiaQewThy9DMHkk_zdtSHqKcRDp8iYip6C-OB764enYRA1CrmHSRoW1rsAEkyJT5a8By3ADMbd5=s512",
+      "packages": [
+        {
+          "name": "60 Bonds",
+          "basePrice": "0.99"
+        },
+        {
+          "name": "310 Bonds",
+          "basePrice": "4.90"
+        },
+        {
+          "name": "630 Bonds",
+          "basePrice": "9.80"
+        },
+        {
+          "name": "1580 Bonds",
+          "basePrice": "24.50"
+        },
+        {
+          "name": "3200 Bonds",
+          "basePrice": "49.00"
+        }
+      ]
+    },
+    {
+      "slug": "league-of-legends",
+      "name": "League of Legends",
+      "category": "PC",
+      "inputPreset": "RIOT_ID",
+      "popular": false,
+      "sortOrder": 24,
+      "currencyName": "RP",
+      "tagline": "RP",
+      "aliases": [
+        "lol",
+        "league",
+        "league of legends",
+        "rp"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d8/League_of_Legends_2019_vector.svg",
+      "packages": [
+        {
+          "name": "575 RP",
+          "basePrice": "4.90"
+        },
+        {
+          "name": "1380 RP",
+          "basePrice": "10.90"
+        },
+        {
+          "name": "2800 RP",
+          "basePrice": "21.90"
+        },
+        {
+          "name": "4500 RP",
+          "basePrice": "34.90"
+        }
+      ]
+    },
+    {
+      "slug": "identity-v",
+      "name": "Identity V",
+      "category": "MOBILE",
+      "inputPreset": "PLAYER_ID",
+      "popular": false,
+      "sortOrder": 25,
+      "currencyName": "Echoes",
+      "tagline": "Echoes",
+      "aliases": [
+        "identity v",
+        "idv",
+        "identity 5"
+      ],
+      "imageUrl": "https://play-lh.googleusercontent.com/TInj0KYJu5pubhK7iEaUAGIzxavLzjFT76Ei6okqcnQw-njQUnQkp9Vkz70aWf6-NA0PixqEGKs0RFBa4XyglZ4=s512",
+      "packages": [
+        {
+          "name": "60 Echoes",
+          "basePrice": "0.99"
+        },
+        {
+          "name": "185 Echoes",
+          "basePrice": "2.90"
+        },
+        {
+          "name": "365 Echoes",
+          "basePrice": "4.90"
+        },
+        {
+          "name": "750 Echoes",
+          "basePrice": "9.80"
+        },
+        {
+          "name": "1950 Echoes",
+          "basePrice": "24.50"
+        }
+      ]
+    },
+    {
+      "slug": "8-ball-pool",
+      "name": "8 Ball Pool",
+      "category": "MOBILE",
+      "inputPreset": "PLAYER_ID",
+      "popular": false,
+      "sortOrder": 26,
+      "currencyName": "Cash",
+      "tagline": "Cash",
+      "aliases": [
+        "8 ball pool",
+        "8 ball",
+        "8bp",
+        "pool"
+      ],
+      "imageUrl": "https://play-lh.googleusercontent.com/F2_Kbn1-vQePDh_Y0qNCDhkmpEK5qdEyPwcJqwXho54ZVG4w6Szt32VHsyPzeVLPR2kfYI62-hGmNpQoDxS-wQ=s512",
+      "packages": [
+        {
+          "name": "25 Cash",
+          "basePrice": "0.99"
+        },
+        {
+          "name": "130 Cash",
+          "basePrice": "4.90"
+        },
+        {
+          "name": "275 Cash",
+          "basePrice": "9.80"
+        },
+        {
+          "name": "600 Cash",
+          "basePrice": "19.50"
+        }
+      ]
+    },
+    {
+      "slug": "lords-mobile",
+      "name": "Lords Mobile",
+      "category": "MOBILE",
+      "inputPreset": "PLAYER_ID",
+      "popular": false,
+      "sortOrder": 27,
+      "currencyName": "Diamonds",
+      "tagline": "Diamonds",
+      "aliases": [
+        "lords mobile",
+        "lords",
+        "lm"
+      ],
+      "imageUrl": "https://play-lh.googleusercontent.com/pcsb/AEecphZdMglo9pZFiedRs9ni55lv39-FC-pnpwNAxGXkuHDSpnkUWIykVoAgV4p3zOz5MqjeCxeA7Y-BghUHlWWC6nPf3aGafW4=s512",
+      "packages": [
+        {
+          "name": "70 Diamonds",
+          "basePrice": "0.99"
+        },
+        {
+          "name": "355 Diamonds",
+          "basePrice": "4.90"
+        },
+        {
+          "name": "720 Diamonds",
+          "basePrice": "9.80"
+        },
+        {
+          "name": "1460 Diamonds",
+          "basePrice": "19.50"
+        },
+        {
+          "name": "3640 Diamonds",
+          "basePrice": "49.00"
+        }
+      ]
+    },
+    {
+      "slug": "honkai-impact-3rd",
+      "name": "Honkai Impact 3rd",
+      "category": "MOBILE",
+      "inputPreset": "PLAYER_ID",
+      "popular": false,
+      "sortOrder": 28,
+      "currencyName": "B-Chips",
+      "tagline": "B-Chips",
+      "aliases": [
+        "hi3",
+        "honkai",
+        "honkai impact"
+      ],
+      "imageUrl": "https://play-lh.googleusercontent.com/hTMlfgsf_lKP7URBWrrdpoqL_AhXwuvIbeU-5Gn2R-8RE58z4Y28mfduo6MkfEBpP7Mtef7bnrXo5R9g1puG=s512",
+      "packages": [
+        {
+          "name": "60 B-Chips",
+          "basePrice": "0.99"
+        },
+        {
+          "name": "300 B-Chips",
+          "basePrice": "4.90"
+        },
+        {
+          "name": "980 B-Chips",
+          "basePrice": "14.90"
+        },
+        {
+          "name": "1980 B-Chips",
+          "basePrice": "29.90"
+        }
+      ]
+    },
+    {
+      "slug": "fortnite",
+      "name": "Fortnite V-Bucks Card",
+      "category": "VOUCHER",
+      "inputPreset": "NONE",
+      "popular": false,
+      "sortOrder": 29,
+      "currencyName": "V-Bucks",
+      "tagline": "V-Bucks card",
+      "aliases": [
+        "fortnite",
+        "fn",
+        "vbucks",
+        "v-bucks"
+      ],
+      "imageUrl": "https://play-lh.googleusercontent.com/y2YXsQN8hklPEkzK0cpzVEq81YM3iGcRWzfX-0edTrJlf5lJGfO71hI83q1VHrxvBf3XQ20gQ6JwEDVY1Ktd8w=s512",
+      "packages": [
+        {
+          "name": "1000 V-Bucks card",
+          "basePrice": "8.99"
+        },
+        {
+          "name": "2800 V-Bucks card",
+          "basePrice": "22.99"
+        },
+        {
+          "name": "5000 V-Bucks card",
+          "basePrice": "36.99"
+        },
+        {
+          "name": "13500 V-Bucks card",
+          "basePrice": "89.99"
+        }
+      ]
+    },
+    {
+      "slug": "minecraft",
+      "name": "Minecraft Minecoins",
+      "category": "VOUCHER",
+      "inputPreset": "NONE",
+      "popular": false,
+      "sortOrder": 30,
+      "currencyName": "Minecoins",
+      "tagline": "Minecoins card",
+      "aliases": [
+        "minecraft",
+        "mc",
+        "minecoins"
+      ],
+      "imageUrl": "https://play-lh.googleusercontent.com/tI4StRSPVhpGJH5R013naszLUawOjao1ya8FvyaNO7XY_cJFHFqo1EFaEJv_7zz3rRJ5lEpLiw14ZqQLCOYc=s512",
+      "packages": [
+        {
+          "name": "320 Minecoins",
+          "basePrice": "2.10"
+        },
+        {
+          "name": "1020 Minecoins",
+          "basePrice": "6.20"
+        },
+        {
+          "name": "1720 Minecoins",
+          "basePrice": "10.30"
+        },
+        {
+          "name": "3500 Minecoins",
+          "basePrice": "20.60"
+        }
+      ]
+    },
+    {
+      "slug": "apple-gift-card",
+      "name": "Apple Gift Card",
+      "category": "VOUCHER",
+      "inputPreset": "NONE",
+      "popular": false,
+      "sortOrder": 31,
+      "currencyName": null,
+      "tagline": "Gift card",
+      "aliases": [
+        "apple",
+        "itunes",
+        "app store",
+        "icloud"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg",
+      "packages": [
+        {
+          "name": "$5 card",
+          "basePrice": "5.40"
+        },
+        {
+          "name": "$10 card",
+          "basePrice": "10.70"
+        },
+        {
+          "name": "$25 card",
+          "basePrice": "26.40"
+        },
+        {
+          "name": "$50 card",
+          "basePrice": "52.60"
+        }
+      ]
+    },
+    {
+      "slug": "razer-gold",
+      "name": "Razer Gold",
+      "category": "VOUCHER",
+      "inputPreset": "NONE",
+      "popular": false,
+      "sortOrder": 32,
+      "currencyName": null,
+      "tagline": "Razer Gold PIN",
+      "aliases": [
+        "razer",
+        "razer gold"
+      ],
+      "imageUrl": null,
+      "packages": [
+        {
+          "name": "$5 PIN",
+          "basePrice": "5.20"
+        },
+        {
+          "name": "$10 PIN",
+          "basePrice": "10.40"
+        },
+        {
+          "name": "$20 PIN",
+          "basePrice": "20.70"
+        },
+        {
+          "name": "$50 PIN",
+          "basePrice": "51.50"
         }
       ]
     }
