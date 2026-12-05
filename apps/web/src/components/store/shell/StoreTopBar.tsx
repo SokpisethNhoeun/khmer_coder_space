@@ -5,10 +5,11 @@ import type { CustomerDTO } from "@shop/core/client";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useSidebar } from "@/components/ui/sidebar";
 import { useStorePath } from "@/lib/client/store-path";
+import { ThemeModeToggle } from "@/components/themes/theme-mode-toggle";
 import { StoreSearch } from "./StoreSearch";
 import { StoreUserMenu } from "./StoreUserMenu";
 
-/** Top bar (§1.2): [menu on mobile] search · orders icon · avatar/name dropdown or "Log in". */
+/** Top bar (§1.2): [menu on mobile] search · orders icon · theme toggle · avatar/name dropdown or "Log in". */
 export function StoreTopBar({ customer }: { customer: CustomerDTO | null }) {
   const href = useStorePath();
   const { setOpenMobile } = useSidebar();
@@ -23,6 +24,7 @@ export function StoreTopBar({ customer }: { customer: CustomerDTO | null }) {
         <Link href={href("/orders")} className={buttonVariants({ variant: "ghost", size: "icon" })} aria-label="My orders">
           <ReceiptText className="size-4" />
         </Link>
+        <ThemeModeToggle />
         <StoreUserMenu customer={customer} />
       </div>
     </header>

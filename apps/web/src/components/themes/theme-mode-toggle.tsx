@@ -1,46 +1,74 @@
 'use client';
 
-import { Icons } from '@/components/icons';
-import { useTheme } from 'next-themes';
 import * as React from 'react';
+import { Moon, Sun } from 'lucide-react';
+import { useTheme } from 'next-themes';
 
 import { Button } from '@/components/ui/button';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Kbd } from '@/components/ui/kbd';
-import { startThemeTransition } from '@/lib/theme-transition';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
+import { useMounted } from './use-mounted';
 
-export function ThemeModeToggle() {
-  const { setTheme, resolvedTheme } = useTheme();
+type ThemeModeToggleProps = {
+  className?: string;
+  /** Listen for Cmd/Ctrl+Shift+D. Render only one toggle with the shortcut per page. */
+  shortcut?: boolean;
+  /** Tooltip side; the floating toggle sits in a corner and opens it below. */
+  tooltipSide?: 'top' | 'bottom' | 'left' | 'right';
+};
 
-  const handleThemeToggle = React.useCallback(
-    (e?: React.MouseEvent) => {
-      const newMode = resolvedTheme === 'dark' ? 'light' : 'dark';
-      // Circular reveal from the click point (falls back to center for the
-      // keyboard shortcut, which passes no event).
-      startThemeTransition(() => setTheme(newMode), e);
-    },
-    [resolvedTheme, setTheme]
+function isEditableTarget(target: EventTarget | null) {
+  return (
+    target instanceof HTMLInputElement ||
+    target instanceof HTMLTextAreaElement ||
+    target instanceof HTMLSelectElement ||
+    (target instanceof HTMLElement && target.isContentEditable)
   );
+}
 
-  // Cmd/Ctrl+Shift+D toggles the theme; kbar separately handles the 'D D' sequence
+/**
+ * Light/dark icon button (§1.2: light by default, dark via toggle). Switches instantly
+ * (no decorative animation). Until mounted the theme is unknown on the server, so a
+ * stable, icon-less placeholder of the same size is rendered to avoid a hydration mismatch.
+ */
+export function ThemeModeToggle({
+  className,
+  shortcut = true,
+  tooltipSide = 'bottom'
+}: ThemeModeToggleProps) {
+  const { setTheme, resolvedTheme } = useTheme();
+  const mounted = useMounted();
+  const isDark = resolvedTheme === 'dark';
+
+  const toggle = React.useCallback(() => {
+    setTheme(isDark ? 'light' : 'dark');
+  }, [isDark, setTheme]);
+
   React.useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
+    if (!shortcut) return;
+    const onKeyDown = (e: KeyboardEvent) => {
       if (e.key.toLowerCase() !== 'd' || !e.shiftKey || !(e.metaKey || e.ctrlKey)) return;
-      const target = e.target as HTMLElement | null;
-      if (
-        target instanceof HTMLInputElement ||
-        target instanceof HTMLTextAreaElement ||
-        target instanceof HTMLSelectElement ||
-        target?.isContentEditable
-      ) {
-        return;
-      }
+      if (isEditableTarget(e.target)) return;
       e.preventDefault();
-      handleThemeToggle();
+      toggle();
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleThemeToggle]);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [shortcut, toggle]);
+
+  const buttonClass = cn('text-muted-foreground hover:text-foreground', className);
+
+  if (!mounted) {
+    return (
+      <Button variant='ghost' size='icon' className={buttonClass} aria-label='Toggle theme' disabled>
+        <span className='size-4' aria-hidden />
+      </Button>
+    );
+  }
+
+  const label = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+  const Icon = isDark ? Sun : Moon;
 
   return (
     <Tooltip>
@@ -49,16 +77,17 @@ export function ThemeModeToggle() {
           <Button
             variant='ghost'
             size='icon'
-            className='group/toggle text-muted-foreground hover:text-foreground'
-            onClick={handleThemeToggle}
+            className={buttonClass}
+            onClick={toggle}
+            aria-label={label}
           />
         }
       >
-        <Icons.brightness />
-        <span className='sr-only'>Toggle dark mode</span>
+        <Icon className='size-4' aria-hidden />
       </TooltipTrigger>
-      <TooltipContent>
-        Toggle theme <Kbd>⌘⇧D</Kbd> <Kbd>D D</Kbd>
+      <TooltipContent side={tooltipSide}>
+        {label}
+        {shortcut ? <Kbd className='ml-1.5'>Ctrl Shift D</Kbd> : null}
       </TooltipContent>
     </Tooltip>
   );
