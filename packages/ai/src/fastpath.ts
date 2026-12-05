@@ -4,7 +4,7 @@
  * except an unknown order code, which gets a "not found" reply.
  * Scope (storeId / actorId) always comes from ctx; customers only ever see their own orders.
  */
-import { getOrderForCustomer, getWallet, isAppError, listCustomerOrders, salesSummary, type CatalogGame, type OrderStatusName, type OrderView } from "@shop/core";
+import { getOrderForCustomer, getSettings, getWallet, isAppError, listCustomerOrders, listResellers, listWithdrawals, salesSummary, type CatalogGame, type OrderStatusName, type OrderView } from "@shop/core";
 import type { Lang, QuickReply, ToolCtx } from "./types";
 import { t } from "./lang";
 import { cached, cachedCatalog, cachedGameByText } from "./cache";
@@ -52,6 +52,16 @@ const KW = {
 /** Greetings only count when the message is short ("hi", "hello there"), not "hi, how do I top up ...". */
 function isShort(text: string): boolean {
   return text.length <= 30 && text.split(" ").length <= 4;
+}
+
+/** Staff keyword shortcuts only for short queries ("today", "today's sales", "my wallet"), not full questions. */
+function isShortQuery(text: string): boolean {
+  return text.length <= 40 && text.split(" ").length <= 6;
+}
+
+/** "1 order" / "3 orders". */
+function plural(n: number, word: string): string {
+  return `${n} ${word}${n === 1 ? "" : "s"}`;
 }
 
 function label(text: string): string {
@@ -262,26 +272,43 @@ async function todayReply(ctx: ToolCtx): Promise<FastPathResult | null> {
   const s = await cached(key, () => salesSummary(scope, "today"), 30_000);
   const where = ctx.actorType === "ADMIN" ? t(lang, "all stores", "ហាងទាំងអស់") : ctx.storeName;
   const b = s.byStatus;
-  const pending = (b.PENDING_PAYMENT ?? 0) + (b.PAID ?? 0) + (b.PROCESSING ?? 0);
+  const inProgress = (b.PAID ?? 0) + (b.PROCESSING ?? 0);
   const reply = t(
     lang,
-    `Today (${where}): ${s.orders} orders · revenue $${s.revenue} · profit $${s.profit}\n` +
-      `Delivered ${b.DELIVERED ?? 0} · in progress ${pending} · failed ${b.FAILED ?? 0} · refunded ${b.REFUNDED ?? 0}`,
+    `Today (${where}): ${plural(s.orders, "order")} · revenue $${s.revenue} · profit $${s.profit}\n` +
+      `Delivered ${b.DELIVERED ?? 0} · awaiting payment ${b.PENDING_PAYMENT ?? 0} · delivering ${inProgress} · failed ${b.FAILED ?? 0} · refunded ${b.REFUNDED ?? 0}`,
     `ថ្ងៃនេះ (${where})៖ ការបញ្ជាទិញ ${s.orders} · ចំណូល $${s.revenue} · ប្រាក់ចំណេញ $${s.profit}\n` +
-      `បានបញ្ចូល ${b.DELIVERED ?? 0} · កំពុងដំណើរការ ${pending} · បរាជ័យ ${b.FAILED ?? 0} · បានសងប្រាក់ ${b.REFUNDED ?? 0}`,
+      `បានបញ្ចូល ${b.DELIVERED ?? 0} · រង់ចាំការបង់ប្រាក់ ${b.PENDING_PAYMENT ?? 0} · កំពុងបញ្ចូល ${inProgress} · បរាជ័យ ${b.FAILED ?? 0} · បានសងប្រាក់ ${b.REFUNDED ?? 0}`,
   );
   return { name: "sales_today", reply, quickReplies: menuReplies(ctx).filter((q) => !q.action.includes(t(lang, "Today's sales", "ការលក់ថ្ងៃនេះ"))) };
 }
 
 async function walletReply(ctx: ToolCtx): Promise<FastPathResult | null> {
   const lang = ctx.lang;
-  const w = await getWallet(ctx.storeId);
+  const [w, settings] = await Promise.all([getWallet(ctx.storeId), getSettings()]);
   const reply = t(
     lang,
-    `Wallet (deposit): $${w.depositBalance}\nEarnings (withdrawable, min $5): $${w.earningsBalance}`,
-    `កាបូប (ប្រាក់កក់)៖ $${w.depositBalance}\nប្រាក់ចំណេញ (អាចដកបាន អប្បបរមា $5)៖ $${w.earningsBalance}`,
+    `Wallet (deposit): $${w.depositBalance}\nEarnings (withdrawable, min $${settings.minWithdrawal}): $${w.earningsBalance}\nWithdrawals are requested on the Wallet page.`,
+    `កាបូប (ប្រាក់កក់)៖ $${w.depositBalance}\nប្រាក់ចំណេញ (អាចដកបាន អប្បបរមា $${settings.minWithdrawal})៖ $${w.earningsBalance}\nការដកប្រាក់ធ្វើនៅទំព័រ កាបូប។`,
   );
   return { name: "wallet", reply, quickReplies: menuReplies(ctx).filter((q) => q.label !== t(lang, "Wallet", "កាបូប")) };
+}
+
+/** Admin "wallet": reseller balances overview + pending withdrawals (read-only; money moves only in the admin UI). */
+async function adminWalletReply(ctx: ToolCtx): Promise<FastPathResult | null> {
+  const lang = ctx.lang;
+  const [resellers, pending] = await Promise.all([listResellers(), listWithdrawals({ status: "PENDING" })]);
+  const lines = resellers.slice(0, 5).map((r) => `${r.storeName} (${r.slug}): deposit $${r.depositBalance} · earnings $${r.earningsBalance}`);
+  const head = t(lang, `Reseller wallets (${plural(resellers.length, "store")}):`, `កាបូបអ្នកលក់បន្ត (${resellers.length} ហាង)៖`);
+  const more = resellers.length > 5 ? [t(lang, `...and ${resellers.length - 5} more on the Resellers page.`, `...និងហាងផ្សេងទៀតនៅទំព័រ អ្នកលក់បន្ត។`)] : [];
+  const tail = t(
+    lang,
+    `Pending withdrawals: ${pending.length}${pending.length > 0 ? " (pay or reject them on the Withdrawals page)" : ""}`,
+    `សំណើដកប្រាក់កំពុងរង់ចាំ៖ ${pending.length}`,
+  );
+  const reply = [head, ...lines, ...more, tail].join("\n");
+  const ask = t(lang, "Pending withdrawals", "សំណើដកប្រាក់កំពុងរង់ចាំ");
+  return { name: "admin_wallet", reply, quickReplies: [{ label: ask, action: `ask:${ask}` }, ...menuReplies(ctx)].slice(0, 3) };
 }
 
 function staffHelpReply(ctx: ToolCtx): FastPathResult {
@@ -302,10 +329,13 @@ function staffHelpReply(ctx: ToolCtx): FastPathResult {
 }
 
 async function staffFastPath(ctx: ToolCtx, text: string): Promise<FastPathResult | null> {
-  if (matches(text, KW.today.en, KW.today.km) && !matches(text, KW.otherRange.en, KW.otherRange.km)) {
+  const short = isShortQuery(text);
+  if (short && matches(text, KW.today.en, KW.today.km) && !matches(text, KW.otherRange.en, KW.otherRange.km)) {
     return safe(() => todayReply(ctx));
   }
-  if (ctx.actorType === "RESELLER" && matches(text, KW.wallet.en, KW.wallet.km)) return safe(() => walletReply(ctx));
+  if (short && matches(text, KW.wallet.en, KW.wallet.km)) {
+    return ctx.actorType === "RESELLER" ? safe(() => walletReply(ctx)) : safe(() => adminWalletReply(ctx));
+  }
   if (isShort(text) && matches(text, KW.staffHello.en, KW.staffHello.km)) return staffHelpReply(ctx);
   return null;
 }

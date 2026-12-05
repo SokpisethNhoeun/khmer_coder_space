@@ -10,6 +10,7 @@ import {
   useIsMarkdownCodeBlock,
 } from "@assistant-ui/react-markdown";
 import remarkGfm from "remark-gfm";
+import { remarkBreaks } from "@/components/chat/remark-breaks";
 import { type FC, memo, useMemo, useState } from "react";
 import type { TextMessagePartProps } from "@assistant-ui/react";
 import { CheckIcon, CopyIcon } from "lucide-react";
@@ -43,6 +44,9 @@ const useShallowStable = <T extends Record<string, unknown> | undefined>(
   return stable;
 };
 
+/** GFM + single newlines as line breaks (AI replies put one item per line). */
+const REMARK_PLUGINS = [remarkGfm, remarkBreaks];
+
 const MarkdownTextImpl: FC<MarkdownTextProps> = ({
   components,
   componentsByLanguage,
@@ -59,7 +63,7 @@ const MarkdownTextImpl: FC<MarkdownTextProps> = ({
 
   return (
     <MarkdownTextPrimitive
-      remarkPlugins={[remarkGfm]}
+      remarkPlugins={REMARK_PLUGINS}
       className="aui-md"
       components={markdownComponents}
       componentsByLanguage={stableComponentsByLanguage}

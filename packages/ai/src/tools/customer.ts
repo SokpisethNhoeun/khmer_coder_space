@@ -12,6 +12,7 @@ import {
   createOrder,
   getCatalog,
   getCatalogGame,
+  findGameByText,
   getCustomer,
   getOrderForCustomer,
   getStoreById,
@@ -26,7 +27,12 @@ import type { AnyToolDef, ToolCtx } from "../types";
 import { defineTool } from "./registry";
 import { MONEY_RE, clip, customerOrderRow, loadProduct, maskEmail, money, requireCustomer, toDecimal, usd, zodToAppError } from "./shared";
 
-const GameSlug = z.string().trim().toLowerCase().min(1).max(40).describe('Game slug from list_games, e.g. "mlbb"');
+const GameSlug = z.string().trim().toLowerCase().min(1).max(40).describe('Game slug, name or short alias, e.g. "mlbb", "ml", "free fire", "ff"');
+
+/** Game by slug, else by name/alias ("ml", "free fire"), at this store's prices. */
+async function resolveGame(storeId: string, slugOrName: string) {
+  return (await getCatalogGame(storeId, slugOrName)) ?? (await findGameByText(storeId, slugOrName));
+}
 const MAX_GAMES = 20;
 const MAX_PACKAGES = 30;
 
@@ -76,7 +82,7 @@ const listPackages = defineTool({
   kind: "read",
   async run(args, ctx) {
     requireCustomer(ctx);
-    const game = await getCatalogGame(ctx.storeId, args.gameSlug);
+    const game = await resolveGame(ctx.storeId, args.gameSlug);
     if (!game) throw new AppError("NOT_FOUND", "Game not found in this store", 404);
     return {
       game: { slug: game.slug, name: game.name, currency: game.currencyName, needs: game.fields.map((f) => ({ key: f.key, label: f.label, options: f.options })) },
@@ -101,7 +107,7 @@ const recommendPackages = defineTool({
   async run(args, ctx) {
     requireCustomer(ctx);
     const budget = toDecimal(args.budgetUsd);
-    const game = await getCatalogGame(ctx.storeId, args.gameSlug);
+    const game = await resolveGame(ctx.storeId, args.gameSlug);
     if (!game) throw new AppError("NOT_FOUND", "Game not found in this store", 404);
     const priced = game.packages.map((p) => ({ id: p.id, name: p.name, price: p.price, d: new Prisma.Decimal(p.price) }));
     const fits = priced.filter((p) => p.d.lte(budget)).sort((a, b) => b.d.comparedTo(a.d));
@@ -204,7 +210,7 @@ const createOrderTool = defineTool({
     const c = await checkOrder(args, ctx);
     const { order, payment } = await createOrder(ctx.storeId, ctx.actorId, { productId: args.productId, ...c.player });
     return {
-      message: `Order ${order.code} created: ${c.gameName} ${order.productName} for ${order.playerDisplay}. Scan the QR to pay ${usd(payment.amount)} before it expires.`,
+      message: `Order ${order.code} created: ${c.gameName} ${c.productName} for ${order.playerDisplay}. Scan the QR to pay ${usd(payment.amount)} before it expires.`,
       attachments: {
         qrDataUrl: payment.qrDataUrl,
         payUrl: payment.payUrl,

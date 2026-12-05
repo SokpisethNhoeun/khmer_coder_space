@@ -12,6 +12,7 @@ import {
   ORDER_STATUSES,
   enqueueBroadcast,
   getResellerPrices,
+  getSettings,
   getWallet,
   listOrders,
   salesSummary,
@@ -72,10 +73,11 @@ const walletSummary = defineTool({
   kind: "read",
   async run(_args, ctx) {
     const storeId = requireReseller(ctx);
-    const w = await getWallet(storeId);
+    const [w, settings] = await Promise.all([getWallet(storeId), getSettings()]);
     return {
       depositBalance: w.depositBalance,
       earningsBalance: w.earningsBalance,
+      minWithdrawal: settings.minWithdrawal,
       ledger: w.ledger.slice(0, 10).map((l) => ({ type: l.type, account: l.account, amount: l.amount, note: clip(l.note, 100) || null, createdAt: l.createdAt })),
     };
   },

@@ -101,6 +101,33 @@ function toPlainText(text: string): string {
   return plain.length > MAX_OUTPUT_CHARS ? `${plain.slice(0, MAX_OUTPUT_CHARS - 3).trimEnd()}...` : plain;
 }
 
+// ───────────────────────── Step text merge ─────────────────────────
+
+function words(text: string): Set<string> {
+  return new Set(text.toLowerCase().split(/[^\p{L}\p{N}$.]+/u).filter((w) => w.length > 1));
+}
+
+/** True when two step texts say the same thing (models often repeat the tool-call step's text in the final step). */
+function similar(a: string, b: string): boolean {
+  const na = a.replace(/\s+/g, " ").trim().toLowerCase();
+  const nb = b.replace(/\s+/g, " ").trim().toLowerCase();
+  if (na === nb || na.includes(nb) || nb.includes(na)) return true;
+  if (na.slice(0, 30) === nb.slice(0, 30)) return true;
+  const wa = words(na);
+  const wb = words(nb);
+  if (wa.size === 0 || wb.size === 0) return false;
+  let common = 0;
+  for (const w of wa) if (wb.has(w)) common += 1;
+  return common / Math.min(wa.size, wb.size) >= 0.7;
+}
+
+/** Text of all steps (text may come with a tool-call step), dropping earlier texts that a later step repeats. */
+function joinStepTexts(texts: string[]): string {
+  const list = texts.map((x) => x.trim()).filter(Boolean);
+  const kept = list.filter((x, i) => !list.slice(i + 1).some((later) => similar(x, later)));
+  return kept.join("\n");
+}
+
 // ───────────────────────── Persistence ─────────────────────────
 
 async function loadHistory(actor: AiActor): Promise<StoredMessage[]> {
@@ -278,11 +305,12 @@ export async function runChat(input: { actor: AiActor; message: string }): Promi
 
     // 8. Output.
     // Text may come with a tool-call step, not only the last step.
-    const allText = result.steps.map((st) => st.text).filter(Boolean).join("\n");
+    const allText = joinStepTexts(result.steps.map((st) => st.text));
     let reply = toPlainText(allText);
     if (!reply) reply = pendingActions.length > 0 ? TEXT.reviewActions(lang) : TEXT.emptyReply(lang);
     let quickReplies = await safeValidate(turn.quickReplies, ctx);
-    if (!allText && pendingActions.length === 0 && quickReplies.length === 0) quickReplies = safeMenu(ctx);
+    // No chips from the model (and no approval card) → the role menu, so the user always has a next step.
+    if (pendingActions.length === 0 && quickReplies.length === 0) quickReplies = safeMenu(ctx);
 
     await persist({ ctx, history, input: text, output: reply, toolCalls: turn.toolCalls, flagged, source: "model" });
     return { reply, pendingActions, quickReplies, flagged, source: "model" };

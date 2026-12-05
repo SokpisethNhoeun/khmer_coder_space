@@ -14,6 +14,7 @@ import {
   SlugInput,
   WITHDRAWAL_STATUSES,
   adminCreateProduct,
+  adminListGames,
   adminUpdateProduct,
   enqueueBroadcast,
   findSuspiciousOrders,
@@ -153,6 +154,39 @@ const listWithdrawalsTool = defineTool({
       })),
       total: rows.length,
     };
+  },
+});
+
+const MAX_PRODUCT_ROWS = 80;
+
+const listProductsTool = defineTool({
+  name: "list_products",
+  description:
+    "List games and their products (product id, name, base price, active) including inactive ones. Call before propose_base_price or propose_toggle_product to get the product id.",
+  input: z
+    .object({
+      gameSlug: z.string().trim().toLowerCase().min(1).max(40).optional().describe('Only this game, e.g. "mlbb"'),
+      search: z.string().trim().toLowerCase().min(1).max(40).optional().describe("Game or product name to search for"),
+    })
+    .strict(),
+  kind: "read",
+  async run(args, ctx) {
+    requireAdmin(ctx);
+    const games = await adminListGames();
+    let rows = 0;
+    const out: { slug: string; game: string; active: boolean; products: { id: string; name: string; basePrice: string; active: boolean }[] }[] = [];
+    for (const g of games) {
+      if (args.gameSlug && g.slug !== args.gameSlug && !g.aliases.some((a) => a.toLowerCase() === args.gameSlug)) continue;
+      const gameHit = !args.search || g.name.toLowerCase().includes(args.search) || g.slug.includes(args.search) || g.aliases.some((a) => a.toLowerCase().includes(args.search ?? ""));
+      const products = g.products.filter((p) => gameHit || p.name.toLowerCase().includes(args.search ?? ""));
+      if (products.length === 0) continue;
+      const take = products.slice(0, Math.max(0, MAX_PRODUCT_ROWS - rows));
+      rows += take.length;
+      out.push({ slug: g.slug, game: g.name, active: g.active, products: take.map((p) => ({ id: p.id, name: p.name, basePrice: p.basePrice, active: p.active })) });
+      if (rows >= MAX_PRODUCT_ROWS) break;
+    }
+    if (out.length === 0) throw new AppError("NOT_FOUND", "No matching products", 404);
+    return { games: out };
   },
 });
 
@@ -312,6 +346,7 @@ export const adminTools: AnyToolDef[] = [
   findSuspiciousTool,
   listResellersTool,
   listWithdrawalsTool,
+  listProductsTool,
   proposeBasePrice,
   proposeNewProduct,
   proposeToggleProduct,
