@@ -258,15 +258,15 @@ export async function runChat(input: { actor: AiActor; message: string }): Promi
   const turn = newTurn();
   const isCustomer = actor.type === "CUSTOMER";
   try {
-    const maxSteps = isCustomer ? 3 : 5;
+    const stepLimit = isCustomer ? 3 : 5;
     const result = await generateText({
       model: getModel(isCustomer ? "customer" : "staff"),
       instructions: buildInstructions(ctx),
       messages: toModelMessages(history, text),
       tools: buildActorTools(ctx, turn),
-      stopWhen: stepCountIs(maxSteps),
+      stopWhen: stepCountIs(stepLimit),
       // Last step: no tools, so the model always ends with a text answer (never only tool calls).
-      prepareStep: ({ stepNumber }) => (stepNumber >= maxSteps - 1 ? { toolChoice: "none" as const } : undefined),
+      prepareStep: ({ stepNumber }) => (stepNumber >= stepLimit - 1 ? { toolChoice: "none" as const } : undefined),
       maxOutputTokens: isCustomer ? 400 : 800,
       temperature: 0.3,
       abortSignal: AbortSignal.timeout(MODEL_TIMEOUT_MS),
