@@ -12,7 +12,7 @@ import {
  */
 export default function DashboardLoading() {
   return (
-    <LoadingRegion label="Loading overview" className="space-y-6">
+    <LoadingRegion label="Loading overview" className="p-4 md:p-6 space-y-6">
       <div>
         <h1 className="text-2xl font-semibold">Overview</h1>
         <p className="text-muted-foreground text-sm">Your store at a glance.</p>

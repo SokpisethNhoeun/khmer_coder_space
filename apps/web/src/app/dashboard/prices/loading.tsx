@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 /** /dashboard/prices: header, search + Discard / Save toolbar, grouped prices table card (mirrors PricesTable). */
 export default function PricesLoading() {
   return (
-    <LoadingRegion label="Loading prices" className="space-y-6">
+    <LoadingRegion label="Loading prices" className="p-4 md:p-6 space-y-6">
       <div>
         <h1 className="text-2xl font-semibold">Prices</h1>
         <p className="text-muted-foreground text-sm">Set your selling price for each package. Your profit is your price minus the base price.</p>

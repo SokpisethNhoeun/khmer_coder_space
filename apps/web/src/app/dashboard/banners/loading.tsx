@@ -4,7 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 /** /dashboard/banners: header + banner manager toolbar and rows. */
 export default function BannersLoading() {
   return (
-    <LoadingRegion label="Loading banners" className="space-y-6">
+    <LoadingRegion label="Loading banners" className="p-4 md:p-6 space-y-6">
       <div>
         <h1 className="text-2xl font-semibold">Banners</h1>
         <p className="text-muted-foreground text-sm">Slides shown at the top of your store. Without banners, your store shows its logo or name.</p>

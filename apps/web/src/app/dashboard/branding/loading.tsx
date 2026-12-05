@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 /** /dashboard/branding: header + branding form card (subdomain, name, logo, color, welcome text). */
 export default function BrandingLoading() {
   return (
-    <LoadingRegion label="Loading branding" className="max-w-2xl space-y-6">
+    <LoadingRegion label="Loading branding" className="p-4 md:p-6 max-w-2xl space-y-6">
       <div>
         <h1 className="text-2xl font-semibold">Branding</h1>
         <p className="text-muted-foreground text-sm">How your store looks to customers.</p>

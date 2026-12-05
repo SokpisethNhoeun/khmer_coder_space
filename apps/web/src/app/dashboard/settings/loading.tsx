@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 /** /dashboard/settings: header + notifications card with one switch row. */
 export default function SettingsLoading() {
   return (
-    <LoadingRegion label="Loading settings" className="max-w-2xl space-y-6">
+    <LoadingRegion label="Loading settings" className="p-4 md:p-6 max-w-2xl space-y-6">
       <div>
         <h1 className="text-2xl font-semibold">Settings</h1>
         <p className="text-muted-foreground text-sm">Notification preferences for your store.</p>
